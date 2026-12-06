@@ -3,54 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>מתכנן מערכות סולאריות Off-Grid | מחשבון הנדסי והשוואת סוללות</title>
+  <title>מתכנן מערכת סולארית Off-Grid</title>
   <style>
+    /* ==========================================================================
+       Design System — Calm Light Engineering Palette & Spacious Vertical Rhythm
+       ========================================================================== */
     :root {
-      --navy-950: #020617;
-      --navy-900: #0f172a;
-      --navy-800: #1e293b;
-      --slate-700: #334155;
-      --slate-600: #475569;
-      --slate-500: #64748b;
-      --slate-400: #94a3b8;
-      --slate-300: #cbd5e1;
-      --slate-200: #e2e8f0;
-      --slate-100: #f1f5f9;
-      --slate-50: #f8fafc;
-      --white: #ffffff;
+      --bg-page: #f5f7fa;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+
+      --ink-900: #0f172a;
+      --ink-700: #334155;
+      --ink-600: #475569;
+      --ink-500: #64748b;
+      --ink-400: #94a3b8;
+
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+
       --amber-50: #fffbeb;
       --amber-100: #fef3c7;
       --amber-200: #fde68a;
-      --amber-400: #fbbf24;
       --amber-500: #f59e0b;
       --amber-600: #d97706;
       --amber-700: #b45309;
-      --teal-50: #f0fdfa;
-      --teal-100: #ccfbf1;
-      --teal-600: #0d9488;
-      --teal-700: #0f766e;
+
       --emerald-50: #ecfdf5;
       --emerald-100: #d1fae5;
       --emerald-200: #a7f3d0;
       --emerald-600: #059669;
       --emerald-700: #047857;
+
       --blue-50: #eff6ff;
       --blue-100: #dbeafe;
       --blue-200: #bfdbfe;
-      --blue-600: #2563eb;
       --blue-700: #1d4ed8;
-      --purple-50: #faf5ff;
-      --purple-200: #e9d5ff;
-      --purple-700: #7e22ce;
+
       --red-50: #fef2f2;
       --red-200: #fecaca;
       --red-600: #dc2626;
       --red-700: #b91c1c;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-float: 0 10px 25px rgba(15, 23, 42, 0.14);
     }
 
     * {
@@ -61,12 +62,10 @@
 
     body {
       font-family: "Assistant", "Heebo", "Rubik", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background-color: var(--slate-50);
-      color: var(--navy-900);
-      line-height: 1.5;
+      background-color: var(--bg-page);
+      color: var(--ink-900);
+      line-height: 1.6;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -74,472 +73,329 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Header */
-    .app-header {
-      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 100%);
-      color: var(--white);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .container {
-      max-width: 1360px;
+    /* Centered Portrait Container */
+    .page-shell {
+      max-width: 780px;
       width: 100%;
       margin: 0 auto;
-      padding: 0 16px;
+      padding: 36px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
     }
 
-    .header-inner {
+    /* ==========================================================================
+       1. Clean Header
+       ========================================================================== */
+    .app-header {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      padding: 14px 0;
+      gap: 18px;
+      padding-bottom: 8px;
     }
 
-    .brand {
+    .brand-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
     }
 
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--amber-400), var(--amber-600));
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--navy-950);
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.24);
     }
 
-    .brand h1 {
-      font-size: 1.18rem;
+    .brand-group h1 {
+      font-size: 1.55rem;
       font-weight: 800;
-      letter-spacing: -0.01em;
-      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink-900);
+      line-height: 1.25;
     }
 
-    .brand p {
-      font-size: 0.8rem;
-      color: var(--slate-300);
-      margin-top: 2px;
+    .brand-group p {
+      font-size: 0.92rem;
+      color: var(--ink-500);
+      margin-top: 3px;
     }
 
     .header-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
+      align-items: center;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
+      gap: 7px;
+      padding: 10px 16px;
       border-radius: var(--radius-sm);
+      border: 1px solid var(--border-mid);
+      background: var(--bg-card);
+      color: var(--ink-700);
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.15s ease;
-      text-decoration: none;
+      transition: all 0.16s ease;
     }
 
-    .btn-primary { background: var(--amber-500); color: var(--navy-950); }
-    .btn-primary:hover { background: var(--amber-400); }
-    .btn-dark { background: var(--navy-800); color: var(--slate-100); border-color: rgba(255, 255, 255, 0.12); }
-    .btn-dark:hover { background: var(--slate-700); }
-    .btn-ghost-light { background: rgba(255, 255, 255, 0.08); color: var(--white); border-color: rgba(255, 255, 255, 0.16); }
-    .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.16); }
-    .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
-    .btn-outline { background: var(--white); color: var(--navy-900); border-color: var(--slate-300); }
-    .btn-outline:hover { background: var(--slate-100); border-color: var(--slate-400); }
-
-    main {
-      padding: 20px 0 44px;
-      flex: 1;
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--ink-400);
+      color: var(--ink-900);
     }
 
-    /* 1. HERO POWER INPUT ROW */
-    .hero-power-card {
-      background: var(--white);
-      border: 2px solid var(--amber-400);
+    .btn-primary {
+      background: var(--ink-900);
+      border-color: var(--ink-900);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1e293b;
+      border-color: #1e293b;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       Card Foundation (Generous Padding & Calm Borders)
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
       border-radius: var(--radius-lg);
-      padding: 18px 22px;
-      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.11);
-      margin-bottom: 18px;
+      padding: 30px;
+      box-shadow: var(--shadow-card);
     }
 
-    .hero-top {
+    .card-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 24px;
     }
 
-    .hero-title-group h2 {
-      font-size: 1.12rem;
+    .card-title {
+      font-size: 1.18rem;
       font-weight: 800;
-      color: var(--navy-900);
+      color: var(--ink-900);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .hero-title-group p {
-      font-size: 0.84rem;
-      color: var(--slate-500);
-      margin-top: 2px;
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--ink-500);
+      margin-top: 4px;
     }
 
-    .badge {
+    .pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 10px;
+      gap: 6px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
-    .badge-free { background: var(--teal-50); color: var(--teal-700); border: 1px solid var(--teal-100); }
-    .badge-amber { background: var(--amber-50); color: var(--amber-700); border: 1px solid var(--amber-200); }
-    .badge-emerald { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
-    .badge-navy { background: var(--slate-100); color: var(--navy-900); border: 1px solid var(--slate-200); }
+    .pill-amber { background: var(--amber-50); color: var(--amber-700); border: 1px solid var(--amber-200); }
+    .pill-emerald { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
+    .pill-red { background: var(--red-50); color: var(--red-700); border: 1px solid var(--red-200); }
+    .pill-blue { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-200); }
+    .pill-neutral { background: var(--bg-muted); color: var(--ink-700); border: 1px solid var(--border-light); }
 
-    .hero-input-controls {
+    /* ==========================================================================
+       2. Card 1 — Free Power Input
+       ========================================================================== */
+    .power-card {
+      border-top: 4px solid var(--amber-500);
+    }
+
+    .power-input-row {
       display: flex;
-      align-items: center;
-      gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .power-input-box {
-      display: flex;
       align-items: center;
-      background: var(--amber-50);
-      border: 2px solid var(--amber-500);
-      border-radius: var(--radius-md);
-      padding: 4px 12px;
-      gap: 8px;
-    }
-
-    .power-input-box input {
-      width: 115px;
-      font-size: 1.7rem;
-      font-weight: 800;
-      color: var(--navy-900);
-      background: transparent;
-      border: none;
-      outline: none;
-      text-align: center;
-      font-family: inherit;
-    }
-
-    .power-unit {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--amber-700);
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 26px;
     }
 
     .step-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--slate-300);
-      background: var(--white);
-      color: var(--navy-900);
-      font-size: 1.2rem;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border-mid);
+      background: var(--bg-subtle);
+      color: var(--ink-900);
+      font-size: 1.4rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.12s ease;
-    }
-    .step-btn:hover { background: var(--amber-50); border-color: var(--amber-500); color: var(--amber-700); }
-
-    .hero-slider-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 14px;
-      align-items: center;
-      margin-bottom: 12px;
+      transition: all 0.14s ease;
     }
 
-    .quick-presets {
+    .step-btn:hover {
+      background: var(--amber-50);
+      border-color: var(--amber-500);
+      color: var(--amber-700);
+    }
+
+    .power-field {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+      background: var(--amber-50);
+      border: 2px solid var(--amber-500);
+      border-radius: var(--radius-md);
+      padding: 10px 22px;
+      min-width: 210px;
+    }
+
+    .power-field input {
+      width: 130px;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: inherit;
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: var(--ink-900);
+      text-align: center;
+    }
+
+    .power-field span {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--amber-700);
+    }
+
+    .chips-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      padding-top: 10px;
-      border-top: 1px solid var(--slate-100);
+      justify-content: center;
+      gap: 8px;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-light);
     }
 
-    .quick-presets-label {
-      font-size: 0.78rem;
+    .chips-label {
+      font-size: 0.82rem;
       font-weight: 700;
-      color: var(--slate-500);
-      margin-left: 4px;
+      color: var(--ink-500);
+      margin-left: 6px;
     }
 
-    .preset-chip {
-      padding: 5px 11px;
+    .chip {
+      padding: 7px 14px;
       border-radius: 999px;
-      border: 1px solid var(--slate-200);
-      background: var(--slate-50);
-      color: var(--slate-700);
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--ink-700);
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .preset-chip:hover { border-color: var(--amber-400); background: var(--amber-50); color: var(--amber-700); }
-    .preset-chip.active { background: var(--navy-900); color: var(--white); border-color: var(--navy-900); }
-
-    /* 2. BATTERY CHEMISTRY SELECTOR CARDS */
-    .chemistry-section {
-      background: var(--white);
-      border: 1px solid var(--slate-200);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 20px;
+      transition: all 0.14s ease;
     }
 
-    .section-head {
+    .chip:hover {
+      border-color: var(--amber-500);
+      background: var(--amber-50);
+      color: var(--amber-700);
+    }
+
+    .chip.active {
+      background: var(--ink-900);
+      border-color: var(--ink-900);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       Reusable Slider Row with Live Number & Scale Ticks
+       ========================================================================== */
+    .slider-block {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-label-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .section-head h2 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--navy-900);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-head p {
-      font-size: 0.82rem;
-      color: var(--slate-500);
-    }
-
-    .chem-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
     }
 
-    @media (max-width: 1024px) {
-      .chem-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 560px) {
-      .chem-grid { grid-template-columns: 1fr; }
-    }
-
-    .chem-card {
-      text-align: right;
-      background: var(--slate-50);
-      border: 2px solid var(--slate-200);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.16s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      position: relative;
+    .slider-label {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink-900);
     }
 
-    .chem-card:hover {
-      border-color: var(--slate-400);
-      background: var(--white);
-      transform: translateY(-1px);
-    }
-
-    .chem-card.active {
-      background: var(--emerald-50);
-      border-color: var(--emerald-600);
-      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.14);
-    }
-
-    .chem-card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .chem-name {
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--navy-900);
-    }
-
-    .chem-sub {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--slate-500);
-      margin-top: 1px;
-    }
-
-    .chem-tag {
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .tag-rec { background: var(--emerald-100); color: var(--emerald-700); }
-    .tag-light { background: var(--blue-100); color: var(--blue-700); }
-    .tag-heavy { background: var(--amber-100); color: var(--amber-700); }
-    .tag-budget { background: var(--slate-200); color: var(--slate-700); }
-
-    .chem-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(15, 23, 42, 0.07);
-      font-size: 0.74rem;
-      color: var(--slate-700);
-    }
-
-    .chem-stats span strong {
-      color: var(--navy-900);
-      font-weight: 800;
-    }
-
-    /* Two-Column Main Workspace */
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: 370px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 1080px) {
-      .workspace-grid { grid-template-columns: 1fr; }
-    }
-
-    /* Cards */
-    .card {
-      background: var(--white);
-      border: 1px solid var(--slate-200);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-    }
-
-    .card-header {
-      padding: 15px 18px;
-      border-bottom: 1px solid var(--slate-100);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card-title {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: var(--navy-900);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card-subtitle {
-      font-size: 0.78rem;
-      color: var(--slate-500);
+    .slider-sub {
+      font-size: 0.8rem;
+      color: var(--ink-500);
       margin-top: 2px;
     }
 
-    .card-body {
-      padding: 16px 18px;
-    }
-
-    /* Sliders & Explicit Numbers */
-    .factor-group {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--slate-100);
-    }
-    .factor-group:first-child { padding-top: 0; }
-    .factor-group:last-child { border-bottom: none; padding-bottom: 0; }
-
-    .factor-header {
-      display: flex;
+    .slider-control-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 7px;
     }
 
-    .factor-label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--slate-700);
+    .slider-track-box {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 6px;
     }
 
-    .slider-with-number {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .slider-track-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .slider-ticks {
+    .slider-scale {
       display: flex;
       justify-content: space-between;
-      font-size: 0.7rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      color: var(--slate-400);
+      color: var(--ink-400);
       direction: ltr;
       padding: 0 2px;
     }
 
-    .live-num-badge {
-      min-width: 84px;
+    .live-val {
+      min-width: 96px;
       text-align: center;
-      padding: 5px 10px;
+      padding: 7px 12px;
       border-radius: var(--radius-sm);
-      background: var(--slate-100);
-      border: 1px solid var(--slate-200);
-      color: var(--navy-900);
-      font-size: 0.84rem;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-light);
+      font-size: 0.92rem;
       font-weight: 800;
+      color: var(--ink-900);
       white-space: nowrap;
     }
 
@@ -547,9 +403,9 @@
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 6px;
+      height: 7px;
       border-radius: 999px;
-      background: var(--slate-200);
+      background: var(--border-light);
       outline: none;
       cursor: pointer;
     }
@@ -557,1216 +413,1317 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: var(--amber-500);
-      border: 2px solid var(--white);
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
       cursor: pointer;
       transition: transform 0.12s ease, background 0.12s ease;
     }
+
     input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
+      transform: scale(1.1);
       background: var(--amber-600);
     }
 
     input[type="range"]::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: var(--amber-500);
-      border: 2px solid var(--white);
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
       cursor: pointer;
     }
 
-    .help-hint {
-      font-size: 0.73rem;
-      color: var(--slate-500);
-      margin-top: 4px;
-      line-height: 1.4;
+    /* ==========================================================================
+       3. Card 2 — Battery Chemistry Selector (2x2 Grid + Impact Summary Bar)
+       ========================================================================== */
+    .chem-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
     }
 
-    .dod-override-row {
+    .chem-card {
+      text-align: right;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chem-card:hover {
+      background: #ffffff;
+      border-color: var(--border-mid);
+    }
+
+    .chem-card.active {
+      background: var(--emerald-50);
+      border-color: var(--emerald-600);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.12);
+    }
+
+    .chem-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chem-name {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--ink-900);
+    }
+
+    .chem-sub {
+      font-size: 0.8rem;
+      color: var(--ink-500);
+      margin-top: 2px;
+    }
+
+    .chem-specs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(15, 23, 42, 0.07);
+      font-size: 0.8rem;
+      color: var(--ink-600);
+    }
+
+    .chem-specs strong {
+      color: var(--ink-900);
+      font-weight: 800;
+    }
+
+    /* Battery Impact Summary Bar inside Card 2 */
+    .impact-box {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .impact-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--ink-900);
+    }
+
+    .impact-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .impact-stat {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .impact-stat-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-500);
+    }
+
+    .impact-stat-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--ink-900);
+      margin-top: 4px;
+    }
+
+    .impact-stat-note {
+      font-size: 0.76rem;
+      color: var(--ink-500);
+      margin-top: 3px;
+    }
+
+    .alert-banner {
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .alert-ok {
+      background: var(--emerald-50);
+      border-color: var(--emerald-200);
+      color: var(--emerald-700);
+    }
+
+    .alert-warn {
+      background: var(--amber-50);
+      border-color: var(--amber-200);
+      color: var(--amber-700);
+    }
+
+    .alert-danger {
+      background: var(--red-50);
+      border-color: var(--red-200);
+      color: var(--red-700);
+    }
+
+    /* ==========================================================================
+       4. Card 3 — Site & System Parameters (Airy Vertical List)
+       ========================================================================== */
+    .params-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-900);
+    }
+
+    .select-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-mid);
+      background: var(--bg-subtle);
+      color: var(--ink-900);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .select-box:focus {
+      background: #ffffff;
+      border-color: var(--amber-500);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 4px 0;
+    }
+
+    /* Advanced Manual Overrides Accordion */
+    details.adv-accordion {
+      margin-top: 8px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    details.adv-accordion summary {
+      padding: 15px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-700);
+      cursor: pointer;
+      list-style: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 5px;
-      font-size: 0.73rem;
+      user-select: none;
     }
 
-    .link-btn {
+    details.adv-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.adv-accordion summary::after {
+      content: "▾";
+      font-size: 1rem;
+      color: var(--ink-400);
+      transition: transform 0.18s ease;
+    }
+
+    details.adv-accordion[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .adv-body {
+      padding: 4px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      border-top: 1px solid var(--border-light);
+      padding-top: 18px;
+    }
+
+    .override-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--ink-500);
+    }
+
+    .text-link-btn {
       background: none;
       border: none;
-      color: var(--blue-600);
+      color: var(--blue-700);
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       text-decoration: underline;
     }
 
-    /* Select & Segmented */
-    .control-block { margin-top: 14px; }
-    .control-block label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--slate-700);
-      margin-bottom: 6px;
-    }
-
-    .select-input {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--slate-300);
-      background: var(--white);
-      color: var(--navy-900);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
-    .select-input:focus { border-color: var(--amber-500); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15); }
-
-    .segmented {
+    /* ==========================================================================
+       5. Card 4 — System Summary KPIs (Clean 2x2 Grid)
+       ========================================================================== */
+    .kpi-grid {
       display: grid;
-      gap: 4px;
-      background: var(--slate-100);
-      padding: 4px;
-      border-radius: 10px;
-    }
-    .segmented-2 { grid-template-columns: repeat(2, 1fr); }
-    .segmented-4 { grid-template-columns: repeat(4, 1fr); }
-    .segmented-5 { grid-template-columns: repeat(5, 1fr); }
-
-    .seg-btn {
-      padding: 7px 6px;
-      border-radius: 7px;
-      border: none;
-      background: transparent;
-      color: var(--slate-600);
-      font-family: inherit;
-      font-size: 0.77rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-align: center;
-      line-height: 1.25;
-    }
-    .seg-btn:hover { color: var(--navy-900); }
-    .seg-btn.active {
-      background: var(--white);
-      color: var(--navy-900);
-      font-weight: 800;
-      box-shadow: var(--shadow-sm);
-    }
-    .seg-sub {
-      display: block;
-      font-size: 0.67rem;
-      font-weight: 600;
-      color: var(--teal-600);
-      margin-top: 2px;
-    }
-
-    /* Output Stack */
-    .output-stack {
-      display: flex;
-      flex-direction: column;
+      grid-template-columns: repeat(2, 1fr);
       gap: 18px;
     }
 
-    /* 5 KPI Cards */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-    }
-
-    @media (max-width: 1280px) {
-      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    @media (max-width: 720px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 460px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-    }
-
-    .kpi-card {
-      background: var(--white);
-      border: 1px solid var(--slate-200);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: var(--shadow-sm);
+    .kpi-tile {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .kpi-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.75rem;
+    .kpi-label {
+      font-size: 0.84rem;
       font-weight: 700;
-      color: var(--slate-500);
-    }
-
-    .kpi-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      color: var(--ink-500);
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 0.9rem;
+      justify-content: space-between;
     }
 
-    .kpi-val {
-      font-size: 1.24rem;
+    .kpi-value {
+      font-size: 1.55rem;
       font-weight: 800;
-      color: var(--navy-900);
+      color: var(--ink-900);
       line-height: 1.2;
     }
 
-    .kpi-sub {
-      font-size: 0.74rem;
+    .kpi-meta {
+      font-size: 0.84rem;
       font-weight: 600;
-      color: var(--slate-600);
-      margin-top: 2px;
-    }
-
-    /* Battery Impact Panel */
-    .impact-card {
-      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid var(--emerald-200);
-      border-right: 5px solid var(--emerald-600);
-    }
-
-    .impact-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 900px) {
-      .impact-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 500px) {
-      .impact-grid { grid-template-columns: 1fr; }
-    }
-
-    .impact-metric {
-      background: var(--white);
-      border: 1px solid var(--slate-200);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-    }
-
-    .impact-metric-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--slate-500);
-    }
-
-    .impact-metric-val {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: var(--navy-900);
-      margin-top: 2px;
-    }
-
-    .impact-metric-note {
-      font-size: 0.72rem;
-      color: var(--slate-600);
-      margin-top: 2px;
-    }
-
-    .impact-alerts {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .alert-bar {
-      padding: 10px 13px;
-      border-radius: var(--radius-sm);
-      font-size: 0.8rem;
+      color: var(--ink-600);
       line-height: 1.45;
-      border: 1px solid transparent;
     }
-    .alert-ok { background: var(--emerald-50); border-color: var(--emerald-200); color: var(--emerald-700); }
-    .alert-warn { background: var(--amber-50); border-color: var(--amber-200); color: var(--amber-700); }
-    .alert-danger { background: var(--red-50); border-color: var(--red-200); color: var(--red-700); }
-    .alert-info { background: var(--blue-50); border-color: var(--blue-200); color: var(--blue-700); }
 
-    /* Tables (Comparison & BOM) */
-    .table-wrap { overflow-x: auto; }
+    /* ==========================================================================
+       6 & 8. Spacious Tables (BOM & Chemistry Comparison)
+       ========================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
 
-    table.data-table {
+    table.clean-table {
       width: 100%;
       border-collapse: collapse;
       text-align: right;
     }
 
-    table.data-table thead tr {
-      background: var(--slate-50);
-      border-bottom: 1px solid var(--slate-200);
+    table.clean-table thead tr {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
     }
 
-    table.data-table th {
-      padding: 10px 12px;
-      font-size: 0.76rem;
+    table.clean-table th {
+      padding: 14px 16px;
+      font-size: 0.82rem;
       font-weight: 800;
-      color: var(--slate-600);
+      color: var(--ink-600);
       white-space: nowrap;
     }
 
-    table.data-table td {
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--slate-100);
-      font-size: 0.82rem;
-      vertical-align: middle;
+    table.clean-table td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.88rem;
+      vertical-align: top;
+      color: var(--ink-700);
     }
 
-    table.data-table tbody tr:last-child td { border-bottom: none; }
-    table.data-table tbody tr:hover { background: var(--slate-50); }
-    table.data-table tbody tr.row-selected {
+    table.clean-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .bom-name {
+      font-weight: 800;
+      color: var(--ink-900);
+      white-space: nowrap;
+    }
+
+    .bom-spec {
+      font-weight: 700;
+      color: var(--ink-900);
+    }
+
+    .bom-note {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-500);
+      margin-top: 4px;
+    }
+
+    .field-tip {
+      margin-top: 20px;
+      padding: 15px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      font-size: 0.86rem;
+      color: var(--amber-700);
+      line-height: 1.55;
+    }
+
+    /* Interactive Comparison Rows */
+    table.compare-table tbody tr {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    table.compare-table tbody tr:hover {
+      background: var(--bg-subtle);
+    }
+
+    table.compare-table tbody tr.is-active {
       background: var(--emerald-50);
     }
-    table.data-table tbody tr.row-selected td {
+
+    table.compare-table tbody tr.is-active td {
       border-bottom-color: var(--emerald-200);
     }
 
-    .bom-item { font-weight: 800; color: var(--navy-900); white-space: nowrap; }
-    .bom-spec { font-weight: 700; color: var(--slate-700); }
-    .bom-qty { text-align: center; font-weight: 800; color: var(--navy-900); white-space: nowrap; }
-    .bom-note { font-size: 0.77rem; color: var(--slate-600); line-height: 1.45; }
+    /* ==========================================================================
+       7. Card 6 — Pure SVG 7-Day Winter Storm Simulation
+       ========================================================================== */
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      padding-top: 4px;
+    }
 
-    /* SVG Chart */
-    .chart-wrapper { position: relative; width: 100%; }
-    .chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
     .chart-tooltip {
       position: absolute;
-      background: var(--navy-900);
-      color: var(--white);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.78rem;
-      line-height: 1.45;
+      background: var(--ink-900);
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.12s ease;
-      box-shadow: var(--shadow-md);
+      transition: opacity 0.14s ease;
+      box-shadow: var(--shadow-float);
       z-index: 20;
-      min-width: 180px;
+      min-width: 195px;
+      direction: rtl;
+      text-align: right;
     }
 
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
+    /* ==========================================================================
+       9. Subtle Footer Credit
+       ========================================================================== */
+    .app-footer {
+      text-align: center;
+      padding: 12px 0 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-400);
+      letter-spacing: 0.01em;
     }
-    .status-ok { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
-    .status-warn { background: var(--amber-50); color: var(--amber-700); border: 1px solid var(--amber-200); }
-    .status-danger { background: var(--red-50); color: var(--red-700); border: 1px solid var(--red-200); }
-
-    /* Collapsible Formulas */
-    details.formulas-details summary {
-      list-style: none;
-      cursor: pointer;
-      user-select: none;
-    }
-    details.formulas-details summary::-webkit-details-marker { display: none; }
-
-    .formulas-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    @media (max-width: 700px) {
-      .formulas-grid { grid-template-columns: 1fr; }
-    }
-
-    .formula-card {
-      background: var(--slate-50);
-      border: 1px solid var(--slate-200);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      font-size: 0.8rem;
-    }
-    .formula-card h4 {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--navy-900);
-      margin-bottom: 6px;
-    }
-    .formula-line { color: var(--slate-700); margin-bottom: 3px; }
-    .formula-line strong { color: var(--navy-900); }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 20px;
-      left: 20px;
-      background: var(--navy-900);
-      color: var(--white);
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
-      font-size: 0.84rem;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: var(--ink-900);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.88rem;
       font-weight: 700;
-      box-shadow: var(--shadow-md);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      transform: translateY(20px);
+      box-shadow: var(--shadow-float);
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 60;
+      z-index: 50;
     }
-    .toast.show { transform: translateY(0); opacity: 1; }
 
-    .print-only { display: none; }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
-    /* Print Styling */
-    @media print {
-      body { background: #fff; font-size: 10pt; }
-      .no-print { display: none !important; }
-      .print-only { display: block !important; }
-      .app-header {
-        position: static;
-        background: var(--navy-900) !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+    /* ==========================================================================
+       Responsive Breakpoints
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: 22px 14px 42px;
+        gap: 24px;
       }
-      .workspace-grid { grid-template-columns: 1fr !important; }
-      .card, .kpi-card {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
+
+      .card {
+        padding: 22px 18px;
+      }
+
+      .chem-grid,
+      .kpi-grid,
+      .impact-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .slider-control-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .live-val {
+        justify-self: start;
+      }
+
+      .power-field input {
+        width: 105px;
+        font-size: 1.8rem;
+      }
+    }
+
+    /* ==========================================================================
+       Clean Print / PDF Output
+       ========================================================================== */
+    @media print {
+      body {
+        background: #ffffff;
+        font-size: 10pt;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .page-shell {
+        max-width: 100%;
+        padding: 0;
+        gap: 18px;
+      }
+
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 18px;
         break-inside: avoid;
       }
-      .kpi-grid { grid-template-columns: repeat(5, 1fr) !important; }
     }
   </style>
 </head>
 <body>
+  <div class="page-shell">
 
-  <!-- Header -->
-  <header class="app-header">
-    <div class="container header-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <!-- 1. Clean Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
           </svg>
         </div>
         <div>
-          <h1>מתכנן מערכות סולאריות Off-Grid</h1>
-          <p>מחשבון הנדסי מלא לישראל • בחירת סוג סוללה והשפעה בזמן אמת • מפרט BOM וסימולציית חורף</p>
+          <h1>מתכנן מערכת סולארית Off-Grid</h1>
+          <p>תכנון מערכות עצמאיות לתקשורת, אבטחה ומתח נמוך בישראל</p>
         </div>
       </div>
+
       <div class="header-actions no-print">
-        <button id="btnReset" class="btn btn-dark" type="button">איפוס (60W רינתיה)</button>
-        <button id="btnCopy" class="btn btn-primary" type="button">העתק מפרט מלא</button>
-        <button id="btnPrint" class="btn btn-ghost-light" type="button">הדפסה / שמירה ל-PDF</button>
+        <button id="btnCopy" type="button" class="btn btn-primary">העתק מפרט</button>
+        <button id="btnPrint" type="button" class="btn">הדפסה / PDF</button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="container">
-
-    <!-- 1. HERO FREE-FORM POWER INPUT ROW -->
-    <section class="hero-power-card no-print" aria-label="שורת הספק המערכת">
-      <div class="hero-top">
-        <div class="hero-title-group">
-          <h2>
-            שורת הספק הצריכה הרציף של המערכת (W)
-            <span id="freeRangeBadge" class="badge badge-free" style="display:none;">טווח חופשי</span>
-          </h2>
-          <p>הקלד <strong>כל הספק חיובי</strong> (מ-1W ועד אלפי וואטים, כולל עשרוני) — כל החישובים, הסוללות והפאנלים מתעדכנים מיידית</p>
-        </div>
-
-        <div class="hero-input-controls">
-          <button id="btnPowerMinus" class="step-btn" type="button" title="הפחת 10W">−</button>
-          <div class="power-input-box">
-            <input id="inputPower" type="number" min="0.5" step="any" value="60" aria-label="הספק צריכה בוואט" dir="ltr" class="tabular" />
-            <span class="power-unit">W</span>
-          </div>
-          <button id="btnPowerPlus" class="step-btn" type="button" title="הוסף 10W">+</button>
-        </div>
-      </div>
-
-      <div class="hero-slider-row">
-        <div class="slider-track-wrap">
-          <input id="sliderPower" type="range" min="10" max="500" step="5" value="60" aria-label="סליידר הספק מהיר" />
-          <div class="slider-ticks tabular">
-            <span>10W</span>
-            <span>125W</span>
-            <span>250W</span>
-            <span>375W</span>
-            <span>500W+</span>
-          </div>
-        </div>
-        <div id="badgePower" class="live-num-badge tabular" dir="ltr">60 W</div>
-      </div>
-
-      <div class="quick-presets">
-        <span class="quick-presets-label">ערכי ייחוס מהירים:</span>
-        <button type="button" class="preset-chip" data-watts="30">30W</button>
-        <button type="button" class="preset-chip active" data-watts="60">60W (רינתיה)</button>
-        <button type="button" class="preset-chip" data-watts="120">120W</button>
-        <button type="button" class="preset-chip" data-watts="250">250W</button>
-        <button type="button" class="preset-chip" data-watts="500">500W</button>
-        <button type="button" class="preset-chip" data-watts="1000">1000W</button>
-      </div>
-    </section>
-
-    <!-- 2. BATTERY CHEMISTRY SELECTOR CARDS -->
-    <section class="chemistry-section no-print" aria-label="בחירת סוג הסוללה">
-      <div class="section-head">
+    <!-- 2. Card 1 — Free Power Input -->
+    <section class="card power-card" aria-label="הספק הצרכן">
+      <div class="card-head">
         <div>
-          <h2>בחירת סוג הסוללה (טכנולוגיית מצבר)</h2>
-          <p>בחירת הכימיה משנה אוטומטית את עומק הפריקה המותר (DoD), נצילות הטעינה, המשקל, קצב הטעינה (C-Rate) ופרופיל בקר ה-MPPT</p>
+          <h2 class="card-title">
+            הספק הצרכן (W)
+            <span id="freeRangeBadge" class="pill pill-amber" style="display:none;">טווח חופשי</span>
+          </h2>
+          <p class="card-desc">הזן כל הספק צריכה רציף (מ-1W ומעלה, ללא הגבלה). מעל 400W המערכת עוברת אוטומטית למתח 48V.</p>
         </div>
-        <span id="selectedChemBadge" class="badge badge-emerald">נבחר: LiFePO4 (ליתיום-ברזל-פוספט)</span>
+        <span id="sysVoltageBadge" class="pill pill-neutral tabular">מתח מערכת: 24V DC</span>
       </div>
-      <div class="chem-grid" id="chemGrid"></div>
+
+      <div class="power-input-row">
+        <button id="btnMinus" type="button" class="step-btn no-print" aria-label="הפחת 10 וואט">−</button>
+        <div class="power-field">
+          <input id="inputPower" type="number" min="1" step="any" value="60" aria-label="הספק הצרכן בוואט" dir="ltr" class="tabular" />
+          <span>W</span>
+        </div>
+        <button id="btnPlus" type="button" class="step-btn no-print" aria-label="הוסף 10 וואט">+</button>
+      </div>
+
+      <div class="slider-block no-print">
+        <div class="slider-control-row">
+          <div class="slider-track-box">
+            <input id="sliderPower" type="range" min="10" max="300" step="5" value="60" aria-label="מחוון הספק מהיר" />
+            <div class="slider-scale tabular">
+              <span>10W</span>
+              <span>155W</span>
+              <span>300W</span>
+            </div>
+          </div>
+          <div id="livePowerBadge" class="live-val tabular" dir="ltr">60 W</div>
+        </div>
+      </div>
+
+      <div class="chips-row no-print">
+        <span class="chips-label">ערכים מהירים:</span>
+        <button type="button" class="chip" data-watts="30">30W</button>
+        <button type="button" class="chip active" data-watts="60">60W</button>
+        <button type="button" class="chip" data-watts="100">100W</button>
+        <button type="button" class="chip" data-watts="150">150W</button>
+        <button type="button" class="chip" data-watts="300">300W</button>
+        <button type="button" class="chip" data-watts="500">500W</button>
+      </div>
     </section>
 
-    <!-- Print-only Summary -->
-    <div id="printSummary" class="print-only" style="margin-bottom:14px; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.84rem;"></div>
-
-    <!-- Main Two-Column Workspace -->
-    <div class="workspace-grid">
-
-      <!-- Left Panel: Variable Factors -->
-      <aside class="card no-print">
-        <div class="card-header">
-          <div>
-            <div class="card-title">פקטורים ומשתני תכנון</div>
-            <div class="card-subtitle">ערכים חיים וסקאלות מספרים לצד כל סליידר</div>
-          </div>
+    <!-- 3. Card 2 — Battery Chemistry Selector -->
+    <section class="card" aria-label="סוג הסוללה">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">סוג הסוללה</h2>
+          <p class="card-desc">בחירת טכנולוגיית המצבר משפיעה על עומק הפריקה (DoD), הנצילות, המשקל וקצב הטעינה הבטוח.</p>
         </div>
-        <div class="card-body">
+        <span id="selectedChemPill" class="pill pill-emerald">LiFePO4</span>
+      </div>
 
-          <!-- Region Preset -->
-          <div class="control-block" style="margin-top:0; padding-bottom:14px; border-bottom:1px solid var(--slate-100);">
-            <label for="selectRegion">אזור התקנה בארץ (מעדכן PSH חורף וזווית)</label>
-            <select id="selectRegion" class="select-input">
-              <option value="rinatya" selected>רינתיה / השפלה והמרכז (3.3h PSH • 40°–45°)</option>
-              <option value="north">צפון / גליל וגולן (2.9h PSH • 45°)</option>
-              <option value="lachish">שפלה דרומית / לכיש (3.5h PSH • 40°)</option>
-              <option value="negev">נגב / באר שבע (3.8h PSH • 40°)</option>
-              <option value="arava">ערבה ואילת (4.2h PSH • 35°)</option>
-              <option value="custom">מותאם אישית (לפי סליידר PSH)</option>
-            </select>
+      <div id="chemGrid" class="chem-grid"></div>
+
+      <!-- Battery Impact Summary Bar -->
+      <div class="impact-box">
+        <div class="impact-title">השפעת סוג הסוללה</div>
+        <div id="impactStats" class="impact-stats tabular"></div>
+        <div id="impactAlert"></div>
+      </div>
+    </section>
+
+    <!-- 4. Card 3 — Site & System Parameters -->
+    <section class="card no-print" aria-label="הגדרות אתר ופרמטרים">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">הגדרות אתר ופרמטרים</h2>
+          <p class="card-desc">התאמת נתוני קרינת החורף בישראל, שעות עבודה, ימי גיבוי וסוג ההזנה.</p>
+        </div>
+      </div>
+
+      <div class="params-stack">
+        <!-- Dropdown 1: Region -->
+        <div class="field-group">
+          <label for="selectRegion" class="field-label">אזור התקנה בארץ</label>
+          <select id="selectRegion" class="select-box">
+            <option value="rinatya" selected>רינתיה / מרכז והשפלה (3.3 שעות שמש בחורף)</option>
+            <option value="north">צפון / גליל (2.9 שעות שמש בחורף)</option>
+            <option value="jerusalem">ירושלים והרי יהודה (3.2 שעות שמש בחורף)</option>
+            <option value="negev">דרום ונגב (3.9 שעות שמש בחורף)</option>
+            <option value="arava">ערבה ואילת (4.4 שעות שמש בחורף)</option>
+          </select>
+        </div>
+
+        <!-- Dropdown 2: Load Supply Type -->
+        <div class="field-group">
+          <label for="selectSupply" class="field-label">סוג הזנת העומס</label>
+          <select id="selectSupply" class="select-box">
+            <option value="dc" selected>הזנת DC ישירה / ממיר DC-DC (נצילות 92% — מומלץ ל-PoE/מצלמות/נתב)</option>
+            <option value="ac">ממיר מתח 230V AC (נצילות 82%)</option>
+          </select>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Slider 1: Operating Hours -->
+        <div class="slider-block">
+          <div class="slider-label-row">
+            <label for="sliderHours" class="slider-label">שעות פעילות ביממה</label>
           </div>
-
-          <!-- 1. Hours Per Day -->
-          <div class="factor-group">
-            <div class="factor-header">
-              <label for="sliderHours" class="factor-label">שעות פעילות ביממה</label>
-            </div>
-            <div class="slider-with-number">
-              <div class="slider-track-wrap">
-                <input id="sliderHours" type="range" min="1" max="24" step="1" value="24" />
-                <div class="slider-ticks tabular"><span>1</span><span>12</span><span>24</span></div>
+          <div class="slider-control-row">
+            <div class="slider-track-box">
+              <input id="sliderHours" type="range" min="1" max="24" step="1" value="24" />
+              <div class="slider-scale tabular">
+                <span>1</span>
+                <span>12</span>
+                <span>24</span>
               </div>
-              <div id="valHours" class="live-num-badge tabular">24 שעות</div>
             </div>
+            <div id="valHours" class="live-val tabular">24 שעות</div>
           </div>
+        </div>
 
-          <!-- 2. Winter PSH -->
-          <div class="factor-group">
-            <div class="factor-header">
-              <label for="sliderPSH" class="factor-label">שעות שמש אפקטיביות בחורף (PSH)</label>
-            </div>
-            <div class="slider-with-number">
-              <div class="slider-track-wrap">
-                <input id="sliderPSH" type="range" min="2.0" max="6.5" step="0.1" value="3.3" />
-                <div class="slider-ticks tabular"><span>2.0</span><span>4.25</span><span>6.5</span></div>
+        <!-- Slider 2: Autonomy Days -->
+        <div class="slider-block">
+          <div class="slider-label-row">
+            <label for="sliderAutonomy" class="slider-label">ימי אוטונומיה לחורף (גיבוי ללא שמש)</label>
+          </div>
+          <div class="slider-control-row">
+            <div class="slider-track-box">
+              <input id="sliderAutonomy" type="range" min="1.0" max="5.0" step="0.5" value="2.5" />
+              <div class="slider-scale tabular">
+                <span>1.0</span>
+                <span>3.0</span>
+                <span>5.0</span>
               </div>
-              <div id="valPSH" class="live-num-badge tabular">3.3 שעות</div>
+            </div>
+            <div id="valAutonomy" class="live-val tabular">2.5 ימים</div>
+          </div>
+        </div>
+
+        <!-- Slider 3: Recovery Factor -->
+        <div class="slider-block">
+          <div class="slider-label-row">
+            <div>
+              <label for="sliderRecovery" class="slider-label">מקדם התאוששות — Recovery Factor</label>
+              <div class="slider-sub">עודף ייצור סולארי לטעינת המצבר במקביל להזנת הצרכן לאחר ימי סופה</div>
             </div>
           </div>
-
-          <!-- 3. Autonomy Days -->
-          <div class="factor-group">
-            <div class="factor-header">
-              <label for="sliderAutonomy" class="factor-label">ימי אוטונומיה ללא שמש</label>
-            </div>
-            <div class="slider-with-number">
-              <div class="slider-track-wrap">
-                <input id="sliderAutonomy" type="range" min="0.5" max="5.0" step="0.1" value="2.5" />
-                <div class="slider-ticks tabular"><span>0.5</span><span>2.75</span><span>5.0</span></div>
+          <div class="slider-control-row">
+            <div class="slider-track-box">
+              <input id="sliderRecovery" type="range" min="1.0" max="2.0" step="0.05" value="1.50" />
+              <div class="slider-scale tabular">
+                <span>1.0x</span>
+                <span>1.5x</span>
+                <span>2.0x</span>
               </div>
-              <div id="valAutonomy" class="live-num-badge tabular">2.5 ימים</div>
             </div>
+            <div id="valRecovery" class="live-val tabular" dir="ltr">1.50x</div>
           </div>
+        </div>
 
-          <!-- 4. Recovery Factor -->
-          <div class="factor-group">
-            <div class="factor-header">
-              <label for="sliderRecovery" class="factor-label">מקדם התאוששות (Recovery Factor)</label>
-            </div>
-            <div class="slider-with-number">
-              <div class="slider-track-wrap">
-                <input id="sliderRecovery" type="range" min="1.0" max="2.2" step="0.05" value="1.5" />
-                <div class="slider-ticks tabular"><span>1.0x</span><span>1.6x</span><span>2.2x</span></div>
+        <!-- Slider 4: Winter PSH -->
+        <div class="slider-block">
+          <div class="slider-label-row">
+            <label for="sliderPSH" class="slider-label">שעות שמש אפקטיביות בחורף — PSH</label>
+          </div>
+          <div class="slider-control-row">
+            <div class="slider-track-box">
+              <input id="sliderPSH" type="range" min="2.5" max="6.0" step="0.1" value="3.3" />
+              <div class="slider-scale tabular">
+                <span>2.5</span>
+                <span>4.25</span>
+                <span>6.0</span>
               </div>
-              <div id="valRecovery" class="live-num-badge tabular" dir="ltr">1.50x</div>
             </div>
-            <p class="help-hint">עודף ייצור סולארי לטעינת המצבר במקביל להזנת הצרכן לאחר ימי סופה.</p>
+            <div id="valPSH" class="live-val tabular">3.3 שעות</div>
           </div>
+        </div>
 
-          <!-- 5. Battery DoD (Auto-synced with Chemistry + Manual Override) -->
-          <div class="factor-group">
-            <div class="factor-header">
-              <label for="sliderDoD" class="factor-label">עומק פריקה מותר (DoD %)</label>
+        <!-- Collapsible Advanced Manual Overrides -->
+        <details class="adv-accordion">
+          <summary>התאמה ידנית מתקדמת (עומק פריקה DoD ונצילות)</summary>
+          <div class="adv-body">
+            <div class="override-bar">
+              <span id="overrideStatus">ערכי ברירת מחדל לפי סוג הסוללה וההזנה שנבחרו</span>
+              <button id="btnResetOverrides" type="button" class="text-link-btn" style="display:none;">אפס לברירת מחדל</button>
             </div>
-            <div class="slider-with-number">
-              <div class="slider-track-wrap">
-                <input id="sliderDoD" type="range" min="30" max="95" step="5" value="85" />
-                <div class="slider-ticks tabular"><span>30%</span><span>60%</span><span>95%</span></div>
+
+            <!-- Override DoD -->
+            <div class="slider-block">
+              <div class="slider-label-row">
+                <label for="sliderDoD" class="slider-label">עומק פריקה מותר (DoD %)</label>
               </div>
-              <div id="valDoD" class="live-num-badge tabular" dir="ltr">85%</div>
+              <div class="slider-control-row">
+                <div class="slider-track-box">
+                  <input id="sliderDoD" type="range" min="30" max="95" step="5" value="85" />
+                  <div class="slider-scale tabular">
+                    <span>30%</span>
+                    <span>60%</span>
+                    <span>95%</span>
+                  </div>
+                </div>
+                <div id="valDoD" class="live-val tabular" dir="ltr">85%</div>
+              </div>
             </div>
-            <div class="dod-override-row">
-              <span id="dodStatusText" style="color:var(--emerald-700); font-weight:600;">מומלץ עבור LiFePO4 (85%)</span>
-              <button id="btnResetDoD" type="button" class="link-btn" style="display:none;">אפס למומלץ</button>
-            </div>
-          </div>
 
-          <!-- System DC Voltage -->
-          <div class="control-block">
-            <label>מתח מערכת DC</label>
-            <div class="segmented segmented-4" id="segVoltage">
-              <button type="button" class="seg-btn active" data-volt="auto">אוטומטי</button>
-              <button type="button" class="seg-btn" data-volt="12">12V</button>
-              <button type="button" class="seg-btn" data-volt="24">24V</button>
-              <button type="button" class="seg-btn" data-volt="48">48V</button>
+            <!-- Override Overall Efficiency -->
+            <div class="slider-block">
+              <div class="slider-label-row">
+                <label for="sliderEff" class="slider-label">נצילות מערכת כוללת (%)</label>
+              </div>
+              <div class="slider-control-row">
+                <div class="slider-track-box">
+                  <input id="sliderEff" type="range" min="60" max="95" step="1" value="84" />
+                  <div class="slider-scale tabular">
+                    <span>60%</span>
+                    <span>78%</span>
+                    <span>95%</span>
+                  </div>
+                </div>
+                <div id="valEff" class="live-val tabular" dir="ltr">84%</div>
+              </div>
             </div>
-          </div>
-
-          <!-- Load Supply Type -->
-          <div class="control-block">
-            <label>סוג הזנת צרכן</label>
-            <div class="segmented segmented-2" id="segLoadType">
-              <button type="button" class="seg-btn active" data-loadtype="dc">
-                DC-DC מיוצב ישיר
-                <span class="seg-sub">נצילות ~92%</span>
-              </button>
-              <button type="button" class="seg-btn" data-loadtype="ac">
-                ממיר 230V AC
-                <span class="seg-sub" style="color:var(--slate-500);">נצילות ~82% + עצמית</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Single Panel Wattage -->
-          <div class="control-block">
-            <label>הספק פאנל סטנדרטי (Wp)</label>
-            <div class="segmented segmented-4" id="segPanelW">
-              <button type="button" class="seg-btn active" data-panelw="450">450W</button>
-              <button type="button" class="seg-btn" data-panelw="500">500W</button>
-              <button type="button" class="seg-btn" data-panelw="550">550W</button>
-              <button type="button" class="seg-btn" data-panelw="600">600W</button>
-            </div>
-          </div>
-
-        </div>
-      </aside>
-
-      <!-- Right Area: Outputs -->
-      <section class="output-stack">
-
-        <!-- 5 KPI Cards -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span>צריכה יומית ברוטו</span>
-              <span class="kpi-icon" style="background:var(--slate-100); color:var(--navy-900);">⚡</span>
-            </div>
-            <div>
-              <div id="kpiGross" class="kpi-val tabular">1,735 Wh</div>
-              <div id="kpiNet" class="kpi-sub tabular">נטו: 1,440 Wh/יום</div>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span>קיבולת מצבר מומלצת</span>
-              <span class="kpi-icon" style="background:var(--emerald-50); color:var(--emerald-600);">🔋</span>
-            </div>
-            <div>
-              <div id="kpiBat" class="kpi-val tabular">25.6V / 200Ah</div>
-              <div id="kpiBatSub" class="kpi-sub tabular" style="color:var(--emerald-700);">5.12 kWh • ~51 ק"ג</div>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span>מערך פאנלים מומלץ</span>
-              <span class="kpi-icon" style="background:var(--amber-50); color:var(--amber-600);">☀</span>
-            </div>
-            <div>
-              <div id="kpiPv" class="kpi-val tabular">900 Wp</div>
-              <div id="kpiPvSub" class="kpi-sub tabular" style="color:var(--amber-700);">2 × 450W • זווית 40°–45°</div>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span>בקר טעינה MPPT</span>
-              <span class="kpi-icon" style="background:var(--blue-50); color:var(--blue-700);">⚙</span>
-            </div>
-            <div>
-              <div id="kpiMppt" class="kpi-val tabular" style="font-size:1.1rem;">MPPT 100/50</div>
-              <div id="kpiMpptSub" class="kpi-sub tabular" style="color:var(--blue-700);">זרם מרבי: 35.2A</div>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span>התאוששות מסופה</span>
-              <span class="kpi-icon" style="background:var(--purple-50); color:var(--purple-700);">⏱</span>
-            </div>
-            <div>
-              <div id="kpiRec" class="kpi-val tabular">~2.1 ימים</div>
-              <div id="kpiRecSub" class="kpi-sub tabular" style="color:var(--purple-700);">לטעינה מלאה בחורף</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. DEDICATED BATTERY IMPACT PANEL -->
-        <div class="card impact-card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">כיצד סוג הסוללה משפיע על המערכת שלך?</div>
-              <div id="impactSubtitle" class="card-subtitle">ניתוח הנדסי חי עבור LiFePO4 בהשוואה לבסיס</div>
-            </div>
-            <span id="impactChemPill" class="badge badge-emerald">LiFePO4</span>
-          </div>
-          <div class="card-body">
-            <div id="impactGrid" class="impact-grid tabular"></div>
-            <div id="impactAlerts" class="impact-alerts"></div>
-          </div>
-        </div>
-
-        <!-- 4. LIVE 4-CHEMISTRY COMPARISON TABLE -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">השוואה חיה בין כל 4 סוגי הסוללות (עבור ההספק שהזנת)</div>
-              <div class="card-subtitle">לחץ על "בחר" בכל שורה כדי לעבור מיד לסוג הסוללה ולראות את השינוי בגרף ובמפרט</div>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>סוג סוללה</th>
-                  <th>DoD מותר</th>
-                  <th>קיבולת נדרשת</th>
-                  <th>פאנלים נדרשים</th>
-                  <th>משקל משוער</th>
-                  <th>אורך חיים</th>
-                  <th>קצב טעינה (C-Rate)</th>
-                  <th>התאמה לארון חוץ בישראל</th>
-                  <th class="no-print" style="text-align:center;">בחירה</th>
-                </tr>
-              </thead>
-              <tbody id="compareBody" class="tabular"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 5. 7-DAY WINTER STORM SIMULATION (PURE SVG) -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">סימולציית סופת חורף והתאוששות (7 ימים)</div>
-              <div class="card-subtitle">הקו האדום המקווקו מייצג את מינימום ה-SoC המותר לפי סוג הסוללה שנבחר — רחף מעל הנקודות לפירוט</div>
-            </div>
-            <span id="stormBadge" class="status-pill status-ok">עובר סופת חורף בהצלחה</span>
-          </div>
-          <div class="card-body">
-            <div class="chart-wrapper" id="chartWrapper">
-              <svg id="stormSvg" class="chart-svg" viewBox="0 0 760 275" role="img" aria-label="גרף טעינת מצבר לאורך 7 ימי חורף"></svg>
-              <div id="chartTooltip" class="chart-tooltip"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 6. FULL BOM TABLE -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">טבלת מפרט מלאה (Bill of Materials - BOM)</div>
-              <div class="card-subtitle">רכיבים, סידור מצברים בטור/במקביל, בקר MPPT, הגנות DC ועובי כבלים</div>
-            </div>
-            <span id="bomBadge" class="badge badge-navy">24V DC • LiFePO4</span>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>רכיב</th>
-                  <th>מפרט מומלץ</th>
-                  <th style="text-align:center;">כמות</th>
-                  <th>הערות הנדסיות והתקנה</th>
-                </tr>
-              </thead>
-              <tbody id="bomBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 7. COLLAPSIBLE STEP-BY-STEP FORMULAS -->
-        <details class="card formulas-details" open>
-          <summary class="card-header">
-            <div>
-              <div class="card-title">פירוט הנוסחאות והחישובים ההנדסיים (זמן אמת)</div>
-              <div class="card-subtitle">לחץ לפתיחה/סגירה — הצבה חיה של כל המשתנים</div>
-            </div>
-            <span class="badge badge-navy no-print">הצג / הסתר</span>
-          </summary>
-          <div class="card-body">
-            <div id="formulasGrid" class="formulas-grid tabular"></div>
           </div>
         </details>
+      </div>
+    </section>
 
-      </section>
-    </div>
-  </main>
+    <!-- 5. Card 4 — System Summary KPIs (Clean 2x2 Grid) -->
+    <section class="card" aria-label="סיכום המערכת הנדרשת">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">סיכום המערכת הנדרשת</h2>
+          <p id="summarySubtitle" class="card-desc">תוצאות תכנון עבור 60W במשך 24 שעות ביממה באזור רינתיה</p>
+        </div>
+      </div>
 
-  <div id="toast" class="toast no-print">המפרט הועתק ללוח בהצלחה!</div>
+      <div class="kpi-grid tabular">
+        <div class="kpi-tile">
+          <div class="kpi-label"><span>מערך פאנלים סולאריים</span><span>☀</span></div>
+          <div id="kpiPvVal" class="kpi-value">900 Wp</div>
+          <div id="kpiPvMeta" class="kpi-meta">2 × 450W • זווית 40°–45° לדרום</div>
+        </div>
+
+        <div class="kpi-tile">
+          <div class="kpi-label"><span>מערך מצברים</span><span>🔋</span></div>
+          <div id="kpiBatVal" class="kpi-value">5.12 kWh</div>
+          <div id="kpiBatMeta" class="kpi-meta">25.6V / 200Ah • LiFePO4 • ~49 ק"ג</div>
+        </div>
+
+        <div class="kpi-tile">
+          <div class="kpi-label"><span>בקר טעינה MPPT</span><span>⚙</span></div>
+          <div id="kpiMpptVal" class="kpi-value">MPPT 100/40</div>
+          <div id="kpiMpptMeta" class="kpi-meta">זרם טעינה מרבי: 35.2A</div>
+        </div>
+
+        <div class="kpi-tile">
+          <div class="kpi-label"><span>מאזן יומי וגיבוי</span><span>⚡</span></div>
+          <div id="kpiBalVal" class="kpi-value">1,717 Wh/יום</div>
+          <div id="kpiBalMeta" class="kpi-meta">אוטונומיה בפועל: 2.8 ימים (67 שעות)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Card 5 — Complete Bill of Materials (BOM) -->
+    <section class="card" aria-label="מפרט רכיבים להתקנה">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">מפרט רכיבים להתקנה — BOM</h2>
+          <p class="card-desc">רשימת ציוד מלאה להזמנה והתקנה בשטח</p>
+        </div>
+        <span id="bomTag" class="pill pill-neutral">24V DC • LiFePO4</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>רכיב</th>
+              <th>מפרט מומלץ והערות התקנה</th>
+            </tr>
+          </thead>
+          <tbody id="bomBody" class="tabular"></tbody>
+        </table>
+      </div>
+
+      <div class="field-tip">
+        <strong>טיפ להתקנה בשטח:</strong> בהתקנות חוץ (Outdoor), מומלץ למקם את הפאנלים הסולאריים מעל ארון הציוד כך שישמשו כגגון הצללה ישיר. הפחתת החשיפה לשמש מורידה את הטמפרטורה בתוך הארון בכ-10°C–15°C בקיץ ושומרת משמעותית על אורך חיי המצבר.
+      </div>
+    </section>
+
+    <!-- 7. Card 6 — 7-Day Winter Storm Simulation (Pure SVG) -->
+    <section class="card" aria-label="סימולציית סופת חורף — 7 ימים">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">סימולציית סופת חורף — 7 ימים</h2>
+          <p class="card-desc">אחוז טעינת המצבר (SoC) ברצף ימי סופה והתבהרות. רחף או גע בנקודות לפירוט מלא.</p>
+        </div>
+        <span id="stormPill" class="pill pill-emerald">המערכת שורדת את הסופה</span>
+      </div>
+
+      <div id="chartStage" class="chart-stage">
+        <svg id="stormSvg" class="chart-svg" viewBox="0 0 700 285" dir="ltr" role="img" aria-label="גרף סימולציית סופת חורף"></svg>
+        <div id="chartTooltip" class="chart-tooltip"></div>
+      </div>
+    </section>
+
+    <!-- 8. Card 7 — Live Battery Chemistry Comparison -->
+    <section class="card" aria-label="השוואה מהירה בין סוגי סוללות">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">השוואה מהירה בין סוגי סוללות</h2>
+          <p class="card-desc">לחץ על כל שורה בטבלה כדי לעבור מיד לסוג הסוללה ולעדכן את המערכת</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="clean-table compare-table">
+          <thead>
+            <tr>
+              <th>סוג סוללה</th>
+              <th>קיבולת נדרשת</th>
+              <th>פאנלים (Wp)</th>
+              <th>משקל משוער</th>
+              <th>אורך חיים</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody" class="tabular"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9. Subtle Footer Credit -->
+    <footer class="app-footer">נוצר על ידי בר פרץ</footer>
+
+  </div>
+
+  <div id="toast" class="toast no-print" role="status" aria-live="polite">המפרט הועתק ללוח</div>
 
   <script>
     (function () {
       'use strict';
 
-      // Battery Chemistry Engineering Database
+      /* ========================================================================
+         Engineering Data Tables
+         ======================================================================== */
       const CHEMISTRIES = {
         lifepo4: {
           id: 'lifepo4',
           name: 'LiFePO4',
-          heName: 'ליתיום-ברזל-פוספט',
-          tag: 'מומלץ ביותר',
-          tagClass: 'tag-rec',
+          subtitle: 'ליתיום ברזל פוספט — מומלץ',
+          badge: 'מומלץ',
+          badgeClass: 'pill-emerald',
           dod: 85,
           eff: 0.95,
-          voltMap: { 12: 12.8, 24: 25.6, 48: 51.2 },
-          cycles: '4,000–6,000',
-          years: '~10+ שנים',
+          nominal24: 25.6,
+          nominal48: 51.2,
+          cycles: '~4,000+ מחזורים',
+          kgPerKwh: 9.5,
           maxC: 0.50,
           cLabel: '0.5C',
-          kgPerKwh: 10,
-          outdoorFit: 'מעולה (עם הצללה)',
-          mpptProfile: 'פרופיל LiFePO4 ייעודי (טעינה מהירה Bulk/Absorption ללא Float ממושך, ניתוק בטמפ׳ נמוכה).',
-          fieldNote: 'יציבות תרמית גבוהה מאוד ובטוחה לשימוש. דורשת הצללה מעל ארון חיצוני בקיץ הישראלי (רצוי למקם את הפאנלים כגגון מעל הארון).'
+          minSoC: 15,
+          isLeadAcid: false,
+          mpptProfile: 'פרופיל טעינה LiFePO4 (Bulk/Absorption ללא Float ממושך)'
         },
-        liion: {
-          id: 'liion',
-          name: 'Lithium-Ion',
-          heName: 'ליתיום-יון NMC',
-          tag: 'הקלה ביותר',
-          tagClass: 'tag-light',
+        nmc: {
+          id: 'nmc',
+          name: 'ליתיום-יון NMC',
+          subtitle: 'צפיפות אנרגיה גבוהה ומשקל קל',
+          badge: 'הקלה ביותר',
+          badgeClass: 'pill-blue',
           dod: 80,
-          eff: 0.92,
-          voltMap: { 12: 12.6, 24: 25.2, 48: 50.4 },
-          cycles: '1,500–2,500',
-          years: '~5–7 שנים',
+          eff: 0.93,
+          nominal24: 25.2,
+          nominal48: 50.4,
+          cycles: '~1,500 מחזורים',
+          kgPerKwh: 7.0,
           maxC: 0.50,
           cLabel: '0.5C',
-          kgPerKwh: 7.5,
-          outdoorFit: 'בינונית (רגיש לחום)',
-          mpptProfile: 'פרופיל ליתיום-יון NMC מותאם למתח תא (4.2V מרבי, רצוי להגביל ל-4.1V להארכת חיים).',
-          fieldNote: 'הקלה והקומפקטית ביותר, אך בעלת רגישות תרמית גבוהה יותר מ-LiFePO4. מחייבת BMS איכותי, אוורור וניהול חום קפדני.'
+          minSoC: 20,
+          isLeadAcid: false,
+          mpptProfile: 'פרופיל ליתיום-יון NMC מותאם למתח תא עם BMS מבוקר טמפרטורה'
         },
         gel: {
           id: 'gel',
-          name: 'GEL',
-          heName: 'עופרת-חומצה ג׳ל',
-          tag: 'כבדה / 50% DoD',
-          tagClass: 'tag-heavy',
+          name: "ג'ל (GEL)",
+          subtitle: 'עופרת-חומצה אטומה (פריקה עד 50%)',
+          badge: '50% DoD',
+          badgeClass: 'pill-amber',
           dod: 50,
-          eff: 0.80,
-          voltMap: { 12: 12.0, 24: 24.0, 48: 48.0 },
-          cycles: '600–1,000',
-          years: '~3–4 שנים',
-          maxC: 0.18,
-          cLabel: '0.15C–0.2C',
-          kgPerKwh: 30,
-          outdoorFit: 'מוגבלת (חום מקצר חיים)',
-          mpptProfile: 'פרופיל 3 שלבים (Bulk / Absorption / Float) + חיישן טמפרטורה לפיצוי מתח טעינה.',
-          fieldNote: 'כבדה מאוד (~30 ק"ג לקוט"ש) ובעלת הפסדי טעינה גבוהים (אפקט פויקרט). חום קיץ מעל 35°C מקצר את אורך החיים משמעותית. קצב טעינה איטי מקשה על התאוששות מסופה.'
+          eff: 0.82,
+          nominal24: 24.0,
+          nominal48: 48.0,
+          cycles: '~800 מחזורים',
+          kgPerKwh: 32.0,
+          maxC: 0.15,
+          cLabel: '0.15C',
+          minSoC: 50,
+          isLeadAcid: true,
+          mpptProfile: 'פרופיל GEL תלת-שלבי + פיצוי טמפרטורה (והגבלת זרם טעינה עד 0.15C)'
         },
         agm: {
           id: 'agm',
           name: 'AGM',
-          heName: 'עופרת-חומצה AGM',
-          tag: 'עלות ראשונית נמוכה',
-          tagClass: 'tag-budget',
+          subtitle: 'עופרת-חומצה ספוגית (פריקה עד 50%)',
+          badge: 'עלות נמוכה',
+          badgeClass: 'pill-neutral',
           dod: 50,
-          eff: 0.82,
-          voltMap: { 12: 12.0, 24: 24.0, 48: 48.0 },
-          cycles: '400–700',
-          years: '~2.5–3.5 שנים',
-          maxC: 0.25,
-          cLabel: '0.25C',
-          kgPerKwh: 28,
-          outdoorFit: 'נמוכה (תחלופה גבוהה)',
-          mpptProfile: 'פרופיל AGM 3 שלבים (Absorption ~14.4V / Float ~13.6V ל-12V) עם פיצוי טמפרטורה.',
-          fieldNote: 'עלות ראשונית נמוכה יותר ועמידות טובה בזרמי התנעה, אך מספר מחזורי פריקה עמוקה נמוך משמעותית מג׳ל ומליתיום — דורשת החלפה תכופה יותר.'
+          eff: 0.85,
+          nominal24: 24.0,
+          nominal48: 48.0,
+          cycles: '~600 מחזורים',
+          kgPerKwh: 30.0,
+          maxC: 0.20,
+          cLabel: '0.20C',
+          minSoC: 50,
+          isLeadAcid: true,
+          mpptProfile: 'פרופיל AGM תלת-שלבי + פיצוי טמפרטורה (והגבלת זרם טעינה עד 0.20C)'
         }
       };
 
       const REGIONS = {
-        rinatya: { name: 'רינתיה / השפלה והמרכז', psh: 3.3, tilt: '40°–45°' },
-        north:   { name: 'צפון / גליל וגולן',     psh: 2.9, tilt: '45°' },
-        lachish: { name: 'שפלה דרומית / לכיש',    psh: 3.5, tilt: '40°' },
-        negev:   { name: 'נגב / באר שבע',         psh: 3.8, tilt: '40°' },
-        arava:   { name: 'ערבה ואילת',            psh: 4.2, tilt: '35°' },
-        custom:  { name: 'מותאם אישית',           psh: 3.3, tilt: '40°–45°' }
+        rinatya:   { name: 'רינתיה / מרכז והשפלה', psh: 3.3, tilt: '40°–45°' },
+        north:     { name: 'צפון / גליל',          psh: 2.9, tilt: '45°' },
+        jerusalem: { name: 'ירושלים והרי יהודה',   psh: 3.2, tilt: '40°–45°' },
+        negev:     { name: 'דרום ונגב',            psh: 3.9, tilt: '40°' },
+        arava:     { name: 'ערבה ואילת',           psh: 4.4, tilt: '35°–40°' }
       };
 
-      const DEFAULTS = {
-        loadWatts: 60,
-        hoursPerDay: 24,
+      const SUPPLY_EFF = { dc: 0.92, ac: 0.82 };
+      const MPPT_CABLE_EFF = 0.96;
+      const STD_BREAKERS = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500];
+
+      /* ========================================================================
+         Application State
+         ======================================================================== */
+      const state = {
+        watts: 60,
+        chemistry: 'lifepo4',
         region: 'rinatya',
-        winterPSH: 3.3,
-        autonomyDays: 2.5,
-        recoveryFactor: 1.5,
-        batteryType: 'lifepo4',
-        dod: 85,
-        dodManual: false,
-        voltageMode: 'auto',
-        loadType: 'dc',
-        panelWattage: 450
+        supply: 'dc',
+        hours: 24,
+        autonomy: 2.5,
+        recovery: 1.50,
+        psh: 3.3,
+        dodOverride: null,
+        effOverride: null
       };
 
-      let state = { ...DEFAULTS };
-      let lastCalc = null;
+      let currentCalc = null;
 
-      const BREAKERS = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630];
-
-      // DOM Elements
-      const el = {
+      /* ========================================================================
+         DOM References
+         ======================================================================== */
+      const dom = {
         inputPower: document.getElementById('inputPower'),
         sliderPower: document.getElementById('sliderPower'),
-        badgePower: document.getElementById('badgePower'),
+        livePowerBadge: document.getElementById('livePowerBadge'),
         freeRangeBadge: document.getElementById('freeRangeBadge'),
-        btnPowerMinus: document.getElementById('btnPowerMinus'),
-        btnPowerPlus: document.getElementById('btnPowerPlus'),
+        sysVoltageBadge: document.getElementById('sysVoltageBadge'),
+        btnMinus: document.getElementById('btnMinus'),
+        btnPlus: document.getElementById('btnPlus'),
 
         chemGrid: document.getElementById('chemGrid'),
-        selectedChemBadge: document.getElementById('selectedChemBadge'),
+        selectedChemPill: document.getElementById('selectedChemPill'),
+        impactStats: document.getElementById('impactStats'),
+        impactAlert: document.getElementById('impactAlert'),
 
         selectRegion: document.getElementById('selectRegion'),
+        selectSupply: document.getElementById('selectSupply'),
         sliderHours: document.getElementById('sliderHours'),
         valHours: document.getElementById('valHours'),
-        sliderPSH: document.getElementById('sliderPSH'),
-        valPSH: document.getElementById('valPSH'),
         sliderAutonomy: document.getElementById('sliderAutonomy'),
         valAutonomy: document.getElementById('valAutonomy'),
         sliderRecovery: document.getElementById('sliderRecovery'),
         valRecovery: document.getElementById('valRecovery'),
+        sliderPSH: document.getElementById('sliderPSH'),
+        valPSH: document.getElementById('valPSH'),
         sliderDoD: document.getElementById('sliderDoD'),
         valDoD: document.getElementById('valDoD'),
-        dodStatusText: document.getElementById('dodStatusText'),
-        btnResetDoD: document.getElementById('btnResetDoD'),
+        sliderEff: document.getElementById('sliderEff'),
+        valEff: document.getElementById('valEff'),
+        overrideStatus: document.getElementById('overrideStatus'),
+        btnResetOverrides: document.getElementById('btnResetOverrides'),
 
-        kpiGross: document.getElementById('kpiGross'),
-        kpiNet: document.getElementById('kpiNet'),
-        kpiBat: document.getElementById('kpiBat'),
-        kpiBatSub: document.getElementById('kpiBatSub'),
-        kpiPv: document.getElementById('kpiPv'),
-        kpiPvSub: document.getElementById('kpiPvSub'),
-        kpiMppt: document.getElementById('kpiMppt'),
-        kpiMpptSub: document.getElementById('kpiMpptSub'),
-        kpiRec: document.getElementById('kpiRec'),
-        kpiRecSub: document.getElementById('kpiRecSub'),
+        summarySubtitle: document.getElementById('summarySubtitle'),
+        kpiPvVal: document.getElementById('kpiPvVal'),
+        kpiPvMeta: document.getElementById('kpiPvMeta'),
+        kpiBatVal: document.getElementById('kpiBatVal'),
+        kpiBatMeta: document.getElementById('kpiBatMeta'),
+        kpiMpptVal: document.getElementById('kpiMpptVal'),
+        kpiMpptMeta: document.getElementById('kpiMpptMeta'),
+        kpiBalVal: document.getElementById('kpiBalVal'),
+        kpiBalMeta: document.getElementById('kpiBalMeta'),
 
-        impactSubtitle: document.getElementById('impactSubtitle'),
-        impactChemPill: document.getElementById('impactChemPill'),
-        impactGrid: document.getElementById('impactGrid'),
-        impactAlerts: document.getElementById('impactAlerts'),
+        bomTag: document.getElementById('bomTag'),
+        bomBody: document.getElementById('bomBody'),
 
-        compareBody: document.getElementById('compareBody'),
-        stormBadge: document.getElementById('stormBadge'),
+        stormPill: document.getElementById('stormPill'),
+        chartStage: document.getElementById('chartStage'),
         stormSvg: document.getElementById('stormSvg'),
-        chartWrapper: document.getElementById('chartWrapper'),
         chartTooltip: document.getElementById('chartTooltip'),
 
-        bomBadge: document.getElementById('bomBadge'),
-        bomBody: document.getElementById('bomBody'),
-        formulasGrid: document.getElementById('formulasGrid'),
-        printSummary: document.getElementById('printSummary'),
-
-        btnReset: document.getElementById('btnReset'),
+        compareBody: document.getElementById('compareBody'),
         btnCopy: document.getElementById('btnCopy'),
         btnPrint: document.getElementById('btnPrint'),
         toast: document.getElementById('toast')
       };
 
-      function fmt(n, dec = 0) {
-        return Number(n).toLocaleString('he-IL', {
+      /* ========================================================================
+         Formatting & Sizing Helpers
+         ======================================================================== */
+      function fmt(val, dec = 0) {
+        return Number(val).toLocaleString('he-IL', {
           minimumFractionDigits: dec,
           maximumFractionDigits: dec
         });
       }
 
       function nextBreaker(amps) {
-        for (const b of BREAKERS) {
+        for (const b of STD_BREAKERS) {
           if (b >= amps) return b;
         }
         return Math.ceil(amps / 50) * 50;
       }
 
-      function getCableGauge(amps) {
+      function copperGauge(amps) {
         if (amps <= 16) return '4 ממ"ר';
         if (amps <= 25) return '6 ממ"ר';
-        if (amps <= 40) return '10 ממ"ר';
+        if (amps <= 42) return '10 ממ"ר';
         if (amps <= 65) return '16 ממ"ר';
         if (amps <= 95) return '25 ממ"ר';
-        if (amps <= 125) return '35 ממ"ר';
-        if (amps <= 170) return '50 ממ"ר';
-        if (amps <= 230) return '70 ממ"ר';
-        return '95 ממ"ר (או כבלים מקביליים)';
+        if (amps <= 130) return '35 ממ"ר';
+        if (amps <= 175) return '50 ממ"ר';
+        return '70 ממ"ר (או זוג כבלים במקביל)';
       }
 
-      // Size Battery Bank according to chemistry (Lithium modules vs 12V Lead-Acid series/parallel blocks)
-      function sizeBatteryBank(requiredAh, systemV, chem) {
-        const nominalV = chem.voltMap[systemV];
-        const isLeadAcid = chem.id === 'gel' || chem.id === 'agm';
-        const stdModules = [50, 100, 150, 200, 250, 300];
+      function defaultOverallEff(chemId) {
+        const chem = CHEMISTRIES[chemId];
+        const loadEff = SUPPLY_EFF[state.supply];
+        return Math.round(loadEff * chem.eff * MPPT_CABLE_EFF * 100);
+      }
 
-        if (isLeadAcid) {
-          const seriesCount = systemV / 12; // 1 for 12V, 2 for 24V, 4 for 48V
-          let ahPerString, parallelStrings;
+      function sizeBatteryBank(requiredAh, systemV, chem) {
+        const nominalV = systemV === 48 ? chem.nominal48 : chem.nominal24;
+        const smallSteps = [10, 20, 30, 50, 75, 100, 150, 200, 250, 300];
+
+        if (chem.isLeadAcid) {
+          const seriesCount = systemV / 12; // 2 for 24V, 4 for 48V
+          let unitAh, parallelStrings;
           if (requiredAh <= 250) {
-            ahPerString = stdModules.find(m => m >= requiredAh) || 250;
+            unitAh = smallSteps.find(s => s >= requiredAh) || 250;
             parallelStrings = 1;
           } else {
-            ahPerString = 200;
+            unitAh = 200;
             parallelStrings = Math.ceil(requiredAh / 200);
           }
-          const totalAh = ahPerString * parallelStrings;
+          const totalAh = unitAh * parallelStrings;
           const totalWh = totalAh * nominalV;
-          const totalBlocks = seriesCount * parallelStrings;
+          const totalUnits = seriesCount * parallelStrings;
           const weightKg = Math.round((totalWh / 1000) * chem.kgPerKwh);
 
-          const topology = seriesCount > 1
-            ? (parallelStrings > 1
-                ? `${totalBlocks} מצברי ${chem.name} 12V/${ahPerString}Ah (${seriesCount} בטור × ${parallelStrings} במקביל)`
-                : `${seriesCount} מצברי ${chem.name} 12V/${ahPerString}Ah בחיבור טורי`)
-            : (parallelStrings > 1
-                ? `${parallelStrings} מצברי ${chem.name} 12V/${ahPerString}Ah במקביל`
-                : `מצבר ${chem.name} 12V/${ahPerString}Ah`);
+          const layoutDesc = parallelStrings === 1
+            ? `${seriesCount} × מצברי ${chem.name} 12V/${unitAh}Ah בחיבור טורי`
+            : `${totalUnits} × מצברי ${chem.name} 12V/${unitAh}Ah (${seriesCount} בטור × ${parallelStrings} במקביל)`;
 
           return {
             totalAh,
             totalWh,
-            qty: totalBlocks,
             weightKg,
-            needsBalancer: seriesCount > 1,
-            spec: `${topology} — סה"כ ${fmt(totalWh / 1000, 2)} kWh (~${fmt(weightKg)} ק"ג)`,
-            shortSpec: `${nominalV}V / ${fmt(totalAh)}Ah`,
-            note: `${seriesCount > 1 ? 'חובה להתקין Battery Balancer לאיזון מתח בין המצברים בטור. ' : ''}משקל משוער: ~${fmt(weightKg)} ק"ג.`
+            needsBalancer: true,
+            configText: `${layoutDesc} — סה"כ ${fmt(totalWh / 1000, 2)} kWh (${nominalV}V / ${fmt(totalAh)}Ah)`,
+            bomNote: 'חובה להתקין Battery Balancer לאיזון מתח בין מצברי ה-12V המחוברים בטור ולמנוע הזדקנות מוקדמת.'
           };
-        } else {
-          // LiFePO4 or Li-Ion NMC
-          let totalAh, qty, spec, note;
-          if (requiredAh <= 300) {
-            totalAh = stdModules.find(m => m >= requiredAh) || 300;
-            qty = 1;
-            const totalWh = totalAh * nominalV;
-            const weightKg = Math.round((totalWh / 1000) * chem.kgPerKwh);
-            spec = `${chem.name} ${nominalV}V / ${totalAh}Ah (${fmt(totalWh / 1000, 2)} kWh, ~${fmt(weightKg)} ק"ג)`;
-            note = `מודול ${chem.name} יחיד עם BMS מובנה. משקל משוער: ~${fmt(weightKg)} ק"ג.`;
-            return { totalAh, totalWh, qty, weightKg, needsBalancer: false, spec, shortSpec: `${nominalV}V / ${totalAh}Ah`, note };
-          } else {
-            qty = Math.ceil(requiredAh / 200);
-            totalAh = qty * 200;
-            const totalWh = totalAh * nominalV;
-            const weightKg = Math.round((totalWh / 1000) * chem.kgPerKwh);
-            spec = `${qty} × ${chem.name} ${nominalV}V / 200Ah במקביל (${fmt(totalWh / 1000, 2)} kWh, ~${fmt(weightKg)} ק"ג)`;
-            note = `חיבור ${qty} מודולים במקביל על Busbar ראשי עם כבלים שווי אורך. משקל משוער: ~${fmt(weightKg)} ק"ג.`;
-            return { totalAh, totalWh, qty, weightKg, needsBalancer: false, spec, shortSpec: `${nominalV}V / ${fmt(totalAh)}Ah`, note };
-          }
         }
+
+        // Lithium (LiFePO4 / NMC)
+        let totalAh, qty, configText, bomNote;
+        if (requiredAh <= 300) {
+          totalAh = smallSteps.find(s => s >= requiredAh) || 300;
+          qty = 1;
+          const totalWh = totalAh * nominalV;
+          const weightKg = Math.round((totalWh / 1000) * chem.kgPerKwh);
+          configText = `מצבר ${chem.name} ${nominalV}V / ${totalAh}Ah (${fmt(totalWh / 1000, 2)} kWh)`;
+          bomNote = `יחידה אחת עם BMS פנימי מובנה. משקל משוער בארון: ~${fmt(weightKg)} ק"ג.`;
+          return { totalAh, totalWh, weightKg, needsBalancer: false, configText, bomNote };
+        }
+
+        qty = Math.ceil(requiredAh / 200);
+        totalAh = qty * 200;
+        const totalWh = totalAh * nominalV;
+        const weightKg = Math.round((totalWh / 1000) * chem.kgPerKwh);
+        configText = `${qty} × מצברי ${chem.name} ${nominalV}V / 200Ah במקביל (${fmt(totalWh / 1000, 2)} kWh)`;
+        bomNote = `חיבור מקבילי על פס צבירה (Busbar) עם כבלים שווי אורך ו-BMS מובנה. משקל משוער: ~${fmt(weightKg)} ק"ג.`;
+        return { totalAh, totalWh, weightKg, needsBalancer: false, configText, bomNote };
       }
 
-      // Smart MPPT Sizing
-      function sizeMppt(maxCurrentA, panelCount, systemV, chem) {
-        const vocNote = panelCount === 1
-          ? 'פאנל בודד (Voc קר ~48V).'
-          : panelCount === 2
-            ? 'ל-2 פאנלים בטור (Voc קר ~96V) יש לבחור בקר 150V, או לחבר במקביל על בקר 100V.'
-            : 'יש לוודא שמתח ה-Voc ביום קר במחרוזת לא עובר את מתח הכניסה המרבי של הבקר.';
+      function sizePanels(recommendedPvW) {
+        let singleW = 450;
+        if (recommendedPvW <= 120) singleW = 150;
+        else if (recommendedPvW <= 260) singleW = 300;
+        const count = Math.max(1, Math.ceil(recommendedPvW / singleW));
+        const totalW = count * singleW;
+        return { count, singleW, totalW };
+      }
 
-        if (maxCurrentA > 100) {
-          const count = Math.ceil(maxCurrentA / 85);
-          const perUnit = maxCurrentA / count;
+      function sizeMppt(maxChargeA, panelCount, systemV, chem) {
+        let rating = 'MPPT 100/40';
+        let qty = 1;
+
+        if (maxChargeA > 100) {
+          qty = Math.ceil(maxChargeA / 85);
+          const perUnit = maxChargeA / qty;
           const code = perUnit <= 70 ? '250/70' : perUnit <= 85 ? '250/85' : '250/100';
-          return {
-            qty: count,
-            model: `Victron SmartSolar MPPT ${code}`,
-            shortModel: `${count} × MPPT ${code}`,
-            maxVoc: 250,
-            note: `פיצול ל-${count} בקרים במקביל (${fmt(maxCurrentA, 1)}A כולל). ${chem.mpptProfile} ${vocNote}`
-          };
+          rating = `${qty} × MPPT ${code}`;
+        } else if (maxChargeA <= 15) {
+          rating = systemV === 48 ? 'MPPT 150/35' : 'MPPT 75/15';
+        } else if (maxChargeA <= 20) {
+          rating = systemV === 48 ? 'MPPT 150/35' : 'MPPT 100/20';
+        } else if (maxChargeA <= 30) {
+          rating = systemV === 48 ? 'MPPT 150/35' : 'MPPT 100/30';
+        } else if (maxChargeA <= 40) {
+          rating = systemV === 48 ? 'MPPT 150/45' : (panelCount >= 3 ? 'MPPT 150/45' : 'MPPT 100/40');
+        } else if (maxChargeA <= 50) {
+          rating = panelCount >= 3 || systemV === 48 ? 'MPPT 150/60' : 'MPPT 100/50';
+        } else if (maxChargeA <= 60) {
+          rating = 'MPPT 150/60';
+        } else if (maxChargeA <= 70) {
+          rating = 'MPPT 150/70';
+        } else if (maxChargeA <= 85) {
+          rating = 'MPPT 150/85';
+        } else {
+          rating = panelCount >= 6 ? 'MPPT 250/100' : 'MPPT 150/100';
         }
 
-        const classes = [
-          { maxA: 15,  v75: '75/15',  v100: '100/20', v150: '150/35', v250: '250/60' },
-          { maxA: 20,  v75: '100/20', v100: '100/20', v150: '150/35', v250: '250/60' },
-          { maxA: 30,  v75: '100/30', v100: '100/30', v150: '150/35', v250: '250/60' },
-          { maxA: 35,  v75: '150/35', v100: '150/35', v150: '150/35', v250: '250/60' },
-          { maxA: 45,  v75: '150/45', v100: '100/50', v150: '150/45', v250: '250/60' },
-          { maxA: 50,  v75: '100/50', v100: '100/50', v150: '150/60', v250: '250/60' },
-          { maxA: 60,  v75: '150/60', v100: '150/60', v150: '150/60', v250: '250/60' },
-          { maxA: 70,  v75: '150/70', v100: '150/70', v150: '150/70', v250: '250/70' },
-          { maxA: 85,  v75: '150/85', v100: '150/85', v150: '150/85', v250: '250/85' },
-          { maxA: 100, v75: '150/100', v100: '150/100', v150: '150/100', v250: '250/100' }
-        ];
-
-        const row = classes.find(c => maxCurrentA <= c.maxA) || classes[classes.length - 1];
-        let code = row.v100;
-        if (panelCount === 1 && systemV <= 24) code = row.v75;
-        else if (panelCount >= 3 || systemV === 48) code = row.v150;
-        if (panelCount >= 6) code = row.v250;
+        const wiringNote = panelCount === 1
+          ? 'פאנל בודד (מתח Voc קר ~46V).'
+          : panelCount === 2
+            ? 'חיבור 2 פאנלים במקביל עבור בקר 100V, או בטור עבור בקר 150V (למניעת חריגת Voc בחורף).'
+            : 'חיבור במחרוזות טוריות-מקביליות בהתאם למתח Voc המרבי של הבקר.';
 
         return {
-          qty: 1,
-          model: `Victron SmartSolar MPPT ${code}`,
-          shortModel: `MPPT ${code}`,
-          maxVoc: parseInt(code.split('/')[0], 10),
-          note: `זרם טעינה מרבי ${fmt(maxCurrentA, 1)}A במתח ${systemV}V. ${chem.mpptProfile} ${vocNote}`
+          rating,
+          qty,
+          note: `${chem.mpptProfile}. ${wiringNote}`
         };
       }
 
-      // Calculate for a specific battery chemistry (used both for active system and 4-way comparison)
-      function calculateForChemistry(chemId, overrideDoD = null) {
+      /* ========================================================================
+         Core Engineering Engine
+         ======================================================================== */
+      function computeSystem(chemId, useOverrides) {
         const chem = CHEMISTRIES[chemId];
-        const loadWatts = Math.max(0.5, Number(state.loadWatts) || 60);
-        const hoursPerDay = Number(state.hoursPerDay);
-        const winterPSH = Number(state.winterPSH);
-        const autonomyDays = Number(state.autonomyDays);
-        const recoveryFactor = Number(state.recoveryFactor);
-        const dod = overrideDoD !== null ? Number(overrideDoD) : chem.dod;
-        const panelWattage = Number(state.panelWattage);
-        const isDC = state.loadType === 'dc';
-        const regionInfo = REGIONS[state.region] || REGIONS.rinatya;
+        const watts = Math.max(1, Number(state.watts) || 60);
+        const hours = Number(state.hours);
+        const autonomy = Number(state.autonomy);
+        const recovery = Number(state.recovery);
+        const psh = Number(state.psh);
+        const region = REGIONS[state.region] || REGIONS.rinatya;
+        const isDC = state.supply === 'dc';
+        const loadEff = SUPPLY_EFF[state.supply];
 
-        // Auto or Manual DC Voltage
-        let systemV = 24;
-        if (state.voltageMode === 'auto') {
-          if (loadWatts <= 25) systemV = 12;
-          else if (loadWatts <= 400) systemV = 24;
-          else systemV = 48;
-        } else {
-          systemV = Number(state.voltageMode);
-        }
-        const nominalV = chem.voltMap[systemV];
+        const systemV = watts > 400 ? 48 : 24;
+        const nominalV = systemV === 48 ? chem.nominal48 : chem.nominal24;
 
-        // 1. Energy Balance (includes battery round-trip charge efficiency!)
-        const dailyNetWh = loadWatts * hoursPerDay;
-        const loadConvEff = isDC ? 0.92 : 0.82;
-        const inverterStandbyWh = isDC ? 0 : Math.max(8, loadWatts * 0.03) * hoursPerDay;
-        const batteryDailyDrawWh = (dailyNetWh / loadConvEff) + inverterStandbyWh;
+        const dod = (useOverrides && state.dodOverride !== null) ? Number(state.dodOverride) : chem.dod;
+        const defaultEffPct = defaultOverallEff(chemId);
+        const effPct = (useOverrides && state.effOverride !== null) ? Number(state.effOverride) : defaultEffPct;
+        const overallEff = effPct / 100;
 
-        const mpptAndCableEff = 0.95; // MPPT ~97% * Cabling ~98%
-        const overallEff = loadConvEff * chem.eff * mpptAndCableEff;
-        const dailyGrossWh = batteryDailyDrawWh / (chem.eff * mpptAndCableEff);
+        // Energy balance
+        const dailyNetWh = watts * hours;
+        const batteryDailyDrawWh = dailyNetWh / loadEff;
+        const dailyGrossWh = dailyNetWh / overallEff;
 
-        // 2. Battery Sizing
-        const requiredBatteryWh = (batteryDailyDrawWh * autonomyDays) / (dod / 100);
+        // Battery sizing
+        const requiredBatteryWh = (batteryDailyDrawWh * autonomy) / (dod / 100);
         const requiredBatteryAh = requiredBatteryWh / nominalV;
         const bank = sizeBatteryBank(requiredBatteryAh, systemV, chem);
         const actualAutonomyDays = (bank.totalWh * (dod / 100)) / batteryDailyDrawWh;
         const actualAutonomyHours = actualAutonomyDays * 24;
 
-        // 3. PV Sizing
-        const minPvWatts = dailyGrossWh / winterPSH;
-        const recommendedPvWatts = minPvWatts * recoveryFactor;
-        const panelCount = Math.max(1, Math.ceil(recommendedPvWatts / panelWattage));
-        const actualPvWatts = panelCount * panelWattage;
+        // PV sizing
+        const minPvWatts = dailyGrossWh / psh;
+        const recommendedPvWatts = minPvWatts * recovery;
+        const panels = sizePanels(recommendedPvWatts);
 
-        // 4. Currents & C-Rate Check
-        const maxChargeCurrentA = actualPvWatts / nominalV;
+        // Currents & C-Rate check
+        const maxChargeA = panels.totalW / nominalV;
         const safeMaxChargeA = bank.totalAh * chem.maxC;
-        const actualCRate = maxChargeCurrentA / bank.totalAh;
-        const cRateExceeded = maxChargeCurrentA > safeMaxChargeA * 1.02;
+        const actualCRate = maxChargeA / bank.totalAh;
+        const cRateExceeded = maxChargeA > safeMaxChargeA * 1.02;
 
-        // Effective daily surplus for storm recovery (respecting C-Rate limit if exceeded)
-        const effectiveChargeW = Math.min(actualPvWatts, safeMaxChargeA * nominalV);
-        const dailyUsableGenWh = effectiveChargeW * winterPSH * (chem.eff * mpptAndCableEff);
-        const dailySurplusWh = dailyUsableGenWh - batteryDailyDrawWh;
-        const usableBankWh = bank.totalWh * (dod / 100);
-        const recoveryDays = dailySurplusWh > 50 ? (usableBankWh / dailySurplusWh) : Infinity;
+        const loadCurrentA = (batteryDailyDrawWh / Math.max(1, hours)) / nominalV;
+        const maxBatCurrentA = Math.max(maxChargeA, loadCurrentA);
 
-        const loadCurrentA = (batteryDailyDrawWh / Math.max(1, hoursPerDay)) / nominalV;
-        const mppt = sizeMppt(maxChargeCurrentA, panelCount, systemV, chem);
+        const mppt = sizeMppt(maxChargeA, panels.count, systemV, chem);
 
-        // 5. Load Supply
-        let loadSupplySpec = '';
+        // Load Supply BOM
+        let loadSupplyText = '';
         let loadSupplyNote = '';
         if (isDC) {
-          const dcWatts = Math.ceil((loadWatts * 1.4) / 10) * 10;
-          loadSupplySpec = `ממיר DC-DC מיוצב (${systemV}V → 12V/48V PoE) בהספק ≥${fmt(dcWatts)}W`;
-          loadSupplyNote = `הזנה ישירה בנצילות ~92% (זרם עומס ב-${systemV}V: ${fmt(loadCurrentA, 1)}A).`;
+          const dcRatedW = Math.max(30, Math.ceil((watts * 1.5) / 10) * 10);
+          loadSupplyText = `ממיר DC-DC מיוצב (${systemV}V → 12V / 48V PoE) בהספק ≥${fmt(dcRatedW)}W`;
+          loadSupplyNote = `הזנת DC ישירה בנצילות 92% ללא המרה כפולה (זרם עומס: ${fmt(loadCurrentA, 1)}A).`;
         } else {
-          const invVA = Math.max(250, Math.ceil((loadWatts * 2.2) / 50) * 50);
-          loadSupplySpec = `ממיר מתח 230V AC גל סינוס טהור (${systemV}V / ${fmt(invVA)}VA)`;
-          loadSupplyNote = `נצילות ~82% + צריכה עצמית משוערת של ${fmt(Math.round(inverterStandbyWh))}Wh/יום.`;
+          const invVA = Math.max(250, Math.ceil((watts * 2.2) / 50) * 50);
+          loadSupplyText = `ממיר מתח 230V AC גל סינוס טהור (${systemV}V / ${fmt(invVA)}VA)`;
+          loadSupplyNote = `נצילות משוערת 82% כולל הפסדי המרה. יש לבחור ממיר עם מצב Eco / צריכה עצמית נמוכה.`;
         }
 
-        // 6. Protection & Cabling
-        const parallelStrings = panelCount <= 2 ? (mppt.maxVoc >= 150 ? 1 : panelCount) : Math.ceil(panelCount / 2);
-        const pvBreakerA = nextBreaker(parallelStrings * 13 * 1.25);
-        const maxBatCurrentA = Math.max(maxChargeCurrentA, loadCurrentA);
+        // Protection & Cabling
+        const pvStrings = panels.count <= 2 ? panels.count : Math.ceil(panels.count / 2);
+        const pvBreakerA = nextBreaker(pvStrings * 13 * 1.25);
         const batBreakerA = nextBreaker(maxBatCurrentA * 1.25);
-        const loadBreakerA = nextBreaker(loadCurrentA * 1.25);
-        const pvCable = parallelStrings > 1 ? '6 ממ"ר סולארי כפול בידוד' : '4 ממ"ר סולארי כפול בידוד';
-        const batCable = getCableGauge(maxBatCurrentA);
+        const batCable = copperGauge(maxBatCurrentA);
+        const pvCable = pvStrings > 1 ? '6 ממ"ר סולארי' : '4 ממ"ר סולארי';
 
-        // 7. 7-Day Winter Storm Simulation
-        const profile = [
+        // 7-Day Winter Storm Simulation
+        const stormProfile = [
           { day: 'יום 1', weather: 'שמש חורפית', factor: 1.00 },
-          { day: 'יום 2', weather: 'סופה כבדה',  factor: 0.15 },
-          { day: 'יום 3', weather: 'סופה כבדה',  factor: 0.10 },
+          { day: 'יום 2', weather: 'סופה חזקה',  factor: 0.15 },
+          { day: 'יום 3', weather: 'סופה חזקה',  factor: 0.10 },
           { day: 'יום 4', weather: 'מעונן',      factor: 0.40 },
-          { day: 'יום 5', weather: 'שמש חורפית', factor: 1.00 },
-          { day: 'יום 6', weather: 'שמש חורפית', factor: 1.10 },
-          { day: 'יום 7', weather: 'שמש חורפית', factor: 1.10 }
+          { day: 'יום 5', weather: 'התבהרות',    factor: 1.00 },
+          { day: 'יום 6', weather: 'שמש',        factor: 1.10 },
+          { day: 'יום 7', weather: 'שמש',        factor: 1.10 }
         ];
 
         const minSafeSoC = Math.round(100 - dod);
-        let curWh = bank.totalWh;
-        let minSoC = 100;
-        let hitWarning = false;
+        const effectiveChargeW = Math.min(panels.totalW, safeMaxChargeA * nominalV);
+        const chargePathEff = overallEff / loadEff; // battery + MPPT/cable efficiency
 
-        const simDays = profile.map(p => {
-          const genWh = effectiveChargeW * (winterPSH * p.factor) * (chem.eff * mpptAndCableEff);
+        let curWh = bank.totalWh;
+        let minReachedSoC = 100;
+        let droppedBelow = false;
+
+        const simDays = stormProfile.map(d => {
+          const genWh = effectiveChargeW * (psh * d.factor) * chargePathEff;
           curWh = Math.max(0, Math.min(bank.totalWh, curWh + genWh - batteryDailyDrawWh));
           const soc = Number(((curWh / bank.totalWh) * 100).toFixed(1));
-          if (soc < minSoC) minSoC = soc;
-          if (soc < minSafeSoC) hitWarning = true;
+          if (soc < minReachedSoC) minReachedSoC = soc;
+          if (soc < minSafeSoC) droppedBelow = true;
           return {
-            day: p.day,
-            weather: p.weather,
+            day: d.day,
+            weather: d.weather,
             genWh: Math.round(genWh),
             consWh: Math.round(batteryDailyDrawWh),
             soc
@@ -1775,544 +1732,496 @@
 
         return {
           chem,
-          inputs: { loadWatts, hoursPerDay, autonomyDays, recoveryFactor, winterPSH, dod, panelWattage, isDC, systemV, nominalV, regionInfo, overallEff },
-          energy: { dailyNetWh, dailyGrossWh, batteryDailyDrawWh, inverterStandbyWh, loadConvEff, mpptAndCableEff },
-          battery: { requiredBatteryWh, requiredBatteryAh, bank, actualAutonomyDays, actualAutonomyHours },
-          pv: { minPvWatts, recommendedPvWatts, panelCount, actualPvWatts },
+          watts,
+          hours,
+          autonomy,
+          recovery,
+          psh,
+          region,
+          isDC,
+          systemV,
+          nominalV,
+          dod,
+          effPct,
+          dailyNetWh,
+          dailyGrossWh,
+          batteryDailyDrawWh,
+          requiredBatteryWh,
+          requiredBatteryAh,
+          bank,
+          actualAutonomyDays,
+          actualAutonomyHours,
+          panels,
+          recommendedPvWatts,
+          maxChargeA,
+          safeMaxChargeA,
+          actualCRate,
+          cRateExceeded,
           mppt,
-          currents: { maxChargeCurrentA, safeMaxChargeA, actualCRate, cRateExceeded, loadCurrentA, maxBatCurrentA },
-          recoveryDays,
-          loadSupply: { spec: loadSupplySpec, note: loadSupplyNote },
-          protection: { pvBreakerA, batBreakerA, loadBreakerA, pvCable, batCable },
-          simulation: { days: simDays, minSafeSoC, minSoC, hitWarning, endSoC: simDays[simDays.length - 1].soc }
+          loadSupplyText,
+          loadSupplyNote,
+          pvBreakerA,
+          batBreakerA,
+          batCable,
+          pvCable,
+          sim: { days: simDays, minSafeSoC, minReachedSoC, droppedBelow }
         };
       }
 
-      // Render Chemistry Selector Cards
-      function renderChemCards() {
-        el.chemGrid.innerHTML = Object.values(CHEMISTRIES).map(c => {
-          const isActive = state.batteryType === c.id;
+      /* ========================================================================
+         Render Functions
+         ======================================================================== */
+      function renderChemistryCards() {
+        dom.chemGrid.innerHTML = Object.values(CHEMISTRIES).map(c => {
+          const active = state.chemistry === c.id;
           return `
-            <button type="button" class="chem-card ${isActive ? 'active' : ''}" data-chem="${c.id}">
-              <div class="chem-card-top">
+            <button type="button" class="chem-card ${active ? 'active' : ''}" data-chem="${c.id}">
+              <div class="chem-top">
                 <div>
                   <div class="chem-name">${c.name}</div>
-                  <div class="chem-sub">${c.heName}</div>
+                  <div class="chem-sub">${c.subtitle}</div>
                 </div>
-                <span class="chem-tag ${c.tagClass}">${c.tag}</span>
+                <span class="pill ${c.badgeClass}">${c.badge}</span>
               </div>
-              <div class="chem-stats tabular">
-                <span>DoD מומלץ: <strong>${c.dod}%</strong></span>
+              <div class="chem-specs tabular">
+                <span>DoD: <strong>${c.dod}%</strong></span>
                 <span>נצילות: <strong>${Math.round(c.eff * 100)}%</strong></span>
-                <span>מחזורים: <strong>${c.cycles}</strong></span>
+                <span>קצב טעינה: <strong>${c.cLabel}</strong></span>
                 <span>משקל: <strong>~${c.kgPerKwh} ק"ג/kWh</strong></span>
               </div>
             </button>
           `;
         }).join('');
 
-        el.chemGrid.querySelectorAll('.chem-card').forEach(btn => {
+        dom.chemGrid.querySelectorAll('.chem-card').forEach(btn => {
           btn.addEventListener('click', () => selectChemistry(btn.dataset.chem));
         });
       }
 
-      function selectChemistry(chemId) {
-        state.batteryType = chemId;
-        state.dod = CHEMISTRIES[chemId].dod;
-        state.dodManual = false;
-        syncAllControls();
-        render();
-      }
-
-      // Render Pure SVG 7-Day Storm Chart
-      function renderSvgChart(sim, chem) {
-        const svg = el.stormSvg;
-        const W = 760, H = 275;
-        const pad = { top: 24, right: 24, bottom: 52, left: 48 };
+      function renderStormChart(sim, chem) {
+        const svg = dom.stormSvg;
+        const W = 700, H = 285;
+        const pad = { top: 26, right: 26, bottom: 56, left: 48 };
         const plotW = W - pad.left - pad.right;
         const plotH = H - pad.top - pad.bottom;
 
         const xOf = i => pad.left + (i / (sim.days.length - 1)) * plotW;
         const yOf = pct => pad.top + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH;
 
-        const points = sim.days.map((d, i) => ({ x: xOf(i), y: yOf(d.soc), data: d }));
-        const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-        const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
-        const minY = yOf(sim.minSafeSoC);
+        const pts = sim.days.map((d, i) => ({ x: xOf(i), y: yOf(d.soc), d }));
+        const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const areaD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
+        const thresholdY = yOf(sim.minSafeSoC);
+        const dangerH = (pad.top + plotH) - thresholdY;
 
-        let gridHtml = '';
+        let gridLines = '';
         [0, 20, 40, 60, 80, 100].forEach(v => {
           const y = yOf(v);
-          gridHtml += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
-          gridHtml += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b" font-weight="600">${v}%</text>`;
+          gridLines += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
+          gridLines += `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" font-size="11.5" font-weight="600" fill="#64748b">${v}%</text>`;
         });
 
-        // Danger zone shading below minSafeSoC
-        const dangerRectH = (pad.top + plotH) - minY;
-
-        let xLabelsHtml = '';
-        points.forEach(p => {
-          xLabelsHtml += `<text x="${p.x}" y="${H - 26}" text-anchor="middle" font-size="11.5" fill="#0f172a" font-weight="700">${p.data.day}</text>`;
-          xLabelsHtml += `<text x="${p.x}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#64748b">${p.data.weather}</text>`;
+        let xAxis = '';
+        pts.forEach(p => {
+          xAxis += `<text x="${p.x}" y="${H - 30}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${p.d.day}</text>`;
+          xAxis += `<text x="${p.x}" y="${H - 12}" text-anchor="middle" font-size="10.5" fill="#64748b">${p.d.weather}</text>`;
         });
 
-        let dotsHtml = '';
-        points.forEach((p, idx) => {
-          const dotColor = p.data.soc < sim.minSafeSoC ? '#dc2626' : '#059669';
-          dotsHtml += `
-            <g class="chart-pt" data-idx="${idx}" style="cursor:pointer;">
-              <circle cx="${p.x}" cy="${p.y}" r="14" fill="transparent" />
-              <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${dotColor}" stroke="#0f172a" stroke-width="2" />
-              <text x="${p.x}" y="${p.y - 11}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${p.data.soc}%</text>
+        let dots = '';
+        pts.forEach((p, idx) => {
+          const fill = p.d.soc < sim.minSafeSoC ? '#dc2626' : '#059669';
+          dots += `
+            <g class="pt-hit" data-idx="${idx}" style="cursor:pointer;">
+              <circle cx="${p.x}" cy="${p.y}" r="18" fill="transparent" />
+              <circle cx="${p.x}" cy="${p.y}" r="6" fill="${fill}" stroke="#ffffff" stroke-width="2.5" />
+              <circle cx="${p.x}" cy="${p.y}" r="6" fill="none" stroke="#0f172a" stroke-width="1.2" opacity="0.25" />
+              <text x="${p.x}" y="${p.y - 12}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${p.d.soc}%</text>
             </g>
           `;
         });
 
         svg.innerHTML = `
           <defs>
-            <linearGradient id="socGrad" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="socFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#059669" stop-opacity="0.22" />
-              <stop offset="100%" stop-color="#059669" stop-opacity="0.02" />
+              <stop offset="100%" stop-color="#059669" stop-opacity="0.01" />
             </linearGradient>
           </defs>
-          ${gridHtml}
-          <rect x="${pad.left}" y="${minY}" width="${plotW}" height="${dangerRectH}" fill="#fef2f2" opacity="0.65" />
-          <line x1="${pad.left}" y1="${minY}" x2="${W - pad.right}" y2="${minY}" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5" />
-          <text x="${W - pad.right - 4}" y="${minY - 6}" text-anchor="start" font-size="10.5" fill="#dc2626" font-weight="800">מינימום SoC מותר ל-${chem.name}: ${sim.minSafeSoC}%</text>
-          <path d="${areaPath}" fill="url(#socGrad)" />
-          <path d="${linePath}" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
-          ${xLabelsHtml}
-          ${dotsHtml}
+          ${gridLines}
+          <rect x="${pad.left}" y="${thresholdY}" width="${plotW}" height="${dangerH}" fill="#fef2f2" opacity="0.7" />
+          <line x1="${pad.left}" y1="${thresholdY}" x2="${W - pad.right}" y2="${thresholdY}" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5" />
+          <text x="${W - pad.right}" y="${thresholdY - 7}" text-anchor="end" font-size="11" font-weight="800" fill="#dc2626">סף מינימום מותר (${chem.name}): ${sim.minSafeSoC}%</text>
+          <path d="${areaD}" fill="url(#socFill)" />
+          <path d="${lineD}" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          ${xAxis}
+          ${dots}
         `;
 
-        svg.querySelectorAll('.chart-pt').forEach(pt => {
-          pt.addEventListener('mouseenter', () => {
-            const d = sim.days[Number(pt.dataset.idx)];
-            el.chartTooltip.innerHTML = `
-              <div style="font-weight:800; margin-bottom:4px; color:#fbbf24;">${d.day} — ${d.weather}</div>
-              <div>טעינת מצבר (${chem.name}): <strong>${d.soc}%</strong></div>
-              <div>ייצור סולארי נטו למצבר: <strong>${fmt(d.genWh)} Wh</strong></div>
-              <div>צריכה יומית: <strong>${fmt(d.consWh)} Wh</strong></div>
-            `;
-            el.chartTooltip.style.opacity = '1';
-            const rect = el.chartWrapper.getBoundingClientRect();
-            const ptRect = pt.getBoundingClientRect();
-            const leftPos = Math.min(rect.width - 195, Math.max(8, ptRect.left - rect.left - 85));
-            el.chartTooltip.style.left = `${leftPos}px`;
-            el.chartTooltip.style.top = `${Math.max(4, ptRect.top - rect.top - 94)}px`;
-          });
-          pt.addEventListener('mouseleave', () => {
-            el.chartTooltip.style.opacity = '0';
-          });
+        const showTip = (elPt) => {
+          const d = sim.days[Number(elPt.dataset.idx)];
+          dom.chartTooltip.innerHTML = `
+            <div style="font-weight:800; color:#fbbf24; margin-bottom:4px;">${d.day} — ${d.weather}</div>
+            <div>ייצור סולארי: <strong>${fmt(d.genWh)} Wh</strong></div>
+            <div>צריכה יומית: <strong>${fmt(d.consWh)} Wh</strong></div>
+            <div>טעינת מצבר בסוף היום: <strong>${d.soc}%</strong></div>
+          `;
+          dom.chartTooltip.style.opacity = '1';
+          const stageRect = dom.chartStage.getBoundingClientRect();
+          const ptRect = elPt.getBoundingClientRect();
+          const left = Math.min(stageRect.width - 205, Math.max(8, ptRect.left - stageRect.left - 85));
+          const top = Math.max(4, ptRect.top - stageRect.top - 104);
+          dom.chartTooltip.style.left = `${left}px`;
+          dom.chartTooltip.style.top = `${top}px`;
+        };
+
+        svg.querySelectorAll('.pt-hit').forEach(elPt => {
+          elPt.addEventListener('mouseenter', () => showTip(elPt));
+          elPt.addEventListener('touchstart', (e) => { e.preventDefault(); showTip(elPt); }, { passive: false });
+          elPt.addEventListener('mouseleave', () => { dom.chartTooltip.style.opacity = '0'; });
         });
       }
 
-      // Main Render
       function render() {
-        const c = calculateForChemistry(state.batteryType, state.dod);
-        const baseline = calculateForChemistry('lifepo4', CHEMISTRIES.lifepo4.dod);
-        const allCalcs = Object.keys(CHEMISTRIES).map(id =>
-          id === state.batteryType ? c : calculateForChemistry(id)
+        const calc = computeSystem(state.chemistry, true);
+        const baseline = computeSystem('lifepo4', false);
+        const allChems = Object.keys(CHEMISTRIES).map(id =>
+          id === state.chemistry ? calc : computeSystem(id, false)
         );
-        lastCalc = c;
+        currentCalc = calc;
 
-        const { chem, inputs, energy, battery, pv, mppt, currents, recoveryDays, loadSupply, protection, simulation } = c;
+        // Card 1 indicators
+        dom.sysVoltageBadge.textContent = `מתח מערכת: ${calc.systemV}V DC`;
 
-        // Update Chemistry Cards & Badge
-        renderChemCards();
-        el.selectedChemBadge.textContent = `נבחר: ${chem.name} (${chem.heName})`;
+        // Card 2: Chemistry Cards & Impact Bar
+        renderChemistryCards();
+        dom.selectedChemPill.textContent = calc.chem.name;
 
-        // DoD Override Status
-        if (state.dodManual && Number(state.dod) !== chem.dod) {
-          el.dodStatusText.textContent = `התאמה ידנית (מומלץ ל-${chem.name}: ${chem.dod}%)`;
-          el.dodStatusText.style.color = 'var(--amber-700)';
-          el.btnResetDoD.style.display = 'inline';
-        } else {
-          el.dodStatusText.textContent = `ערך מומלץ עבור ${chem.name} (${chem.dod}%)`;
-          el.dodStatusText.style.color = 'var(--emerald-700)';
-          el.btnResetDoD.style.display = 'none';
-        }
+        const capDiffPct = Math.round(((calc.requiredBatteryWh / baseline.requiredBatteryWh) - 1) * 100);
+        const capDiffText = capDiffPct === 0
+          ? 'בסיס (0%)'
+          : (capDiffPct > 0 ? `+${capDiffPct}%` : `${capDiffPct}%`);
 
-        // KPIs
-        el.kpiGross.textContent = `${fmt(Math.round(energy.dailyGrossWh))} Wh`;
-        el.kpiNet.textContent = `נטו: ${fmt(Math.round(energy.dailyNetWh))} Wh/יום`;
-
-        el.kpiBat.textContent = battery.bank.shortSpec;
-        el.kpiBatSub.textContent = `${fmt(battery.bank.totalWh / 1000, 2)} kWh • ~${fmt(battery.bank.weightKg)} ק"ג`;
-
-        el.kpiPv.textContent = `${fmt(pv.actualPvWatts)} Wp`;
-        el.kpiPvSub.textContent = `${pv.panelCount} × ${inputs.panelWattage}W • ${inputs.regionInfo.tilt}`;
-
-        el.kpiMppt.textContent = mppt.shortModel;
-        el.kpiMpptSub.textContent = `זרם מרבי: ${fmt(currents.maxChargeCurrentA, 1)}A`;
-
-        el.kpiRec.textContent = isFinite(recoveryDays) ? `~${fmt(recoveryDays, 1)} ימים` : 'אין עודף';
-        el.kpiRecSub.textContent = isFinite(recoveryDays) ? 'להתאוששות מלאה בחורף' : 'הגדל Recovery Factor';
-
-        // Print Summary
-        el.printSummary.textContent = `הספק: ${inputs.loadWatts}W × ${inputs.hoursPerDay}h | סוללה: ${chem.name} (DoD ${inputs.dod}%, נצילות ${Math.round(chem.eff * 100)}%) | אזור: ${inputs.regionInfo.name} (${inputs.winterPSH}h PSH) | אוטונומיה: ${inputs.autonomyDays} ימים | Recovery: ${inputs.recoveryFactor}x | מערכת: ${inputs.systemV}V ${inputs.isDC ? 'DC' : 'AC'}`;
-
-        // 3. Dedicated Battery Impact Panel
-        el.impactSubtitle.textContent = `ניתוח הנדסי חי עבור ${chem.name} (${chem.heName}) בהשוואה ל-LiFePO4`;
-        el.impactChemPill.textContent = `${chem.name} • DoD ${inputs.dod}%`;
-
-        const capDiffPct = Math.round(((battery.requiredBatteryWh / baseline.battery.requiredBatteryWh) - 1) * 100);
-        const pvDiffPct = Math.round(((pv.recommendedPvWatts / baseline.pv.recommendedPvWatts) - 1) * 100);
-        const weightDiffKg = battery.bank.weightKg - baseline.battery.bank.weightKg;
-
-        el.impactGrid.innerHTML = `
-          <div class="impact-metric">
-            <div class="impact-metric-label">קיבולת מצבר נדרשת</div>
-            <div class="impact-metric-val">${fmt(battery.requiredBatteryWh / 1000, 2)} kWh</div>
-            <div class="impact-metric-note">${capDiffPct === 0 ? 'נקודת ייחוס (LiFePO4)' : (capDiffPct > 0 ? `+${capDiffPct}% גדול יותר מ-LiFePO4` : `${capDiffPct}% קטן יותר מ-LiFePO4`)}</div>
+        dom.impactStats.innerHTML = `
+          <div class="impact-stat">
+            <div class="impact-stat-label">שינוי בקיבולת מול LiFePO4</div>
+            <div class="impact-stat-val">${capDiffText}</div>
+            <div class="impact-stat-note">נדרש: ${fmt(calc.requiredBatteryWh / 1000, 2)} kWh</div>
           </div>
-          <div class="impact-metric">
-            <div class="impact-metric-label">השפעה על הפאנלים</div>
-            <div class="impact-metric-val">${fmt(Math.round(pv.recommendedPvWatts))} Wp</div>
-            <div class="impact-metric-note">${pvDiffPct === 0 ? 'נצילות טעינה 95% (בסיס)' : (pvDiffPct > 0 ? `+${pvDiffPct}% יותר פאנלים (נצילות ${Math.round(chem.eff * 100)}%)` : `${pvDiffPct}% פחות פאנלים`)}</div>
+          <div class="impact-stat">
+            <div class="impact-stat-label">משקל משוער בארון</div>
+            <div class="impact-stat-val">~${fmt(calc.bank.weightKg)} ק"ג</div>
+            <div class="impact-stat-note">${calc.chem.kgPerKwh} ק"ג לכל kWh</div>
           </div>
-          <div class="impact-metric">
-            <div class="impact-metric-label">משקל בארון התקשורת</div>
-            <div class="impact-metric-val">~${fmt(battery.bank.weightKg)} ק"ג</div>
-            <div class="impact-metric-note">${weightDiffKg === 0 ? 'משקל מאוזן (~10 ק"ג/kWh)' : (weightDiffKg > 0 ? `+${fmt(weightDiffKg)} ק"ג כבד יותר מ-LiFePO4` : `${fmt(Math.abs(weightDiffKg))} ק"ג קל יותר מ-LiFePO4`)}</div>
-          </div>
-          <div class="impact-metric">
-            <div class="impact-metric-label">קצב טעינה בפועל (C-Rate)</div>
-            <div class="impact-metric-val">${fmt(currents.actualCRate, 2)}C</div>
-            <div class="impact-metric-note">מותר ל-${chem.name}: עד ${chem.cLabel} (${fmt(currents.safeMaxChargeA, 1)}A)</div>
+          <div class="impact-stat">
+            <div class="impact-stat-label">קצב טעינה (C-Rate)</div>
+            <div class="impact-stat-val">${fmt(calc.actualCRate, 2)}C</div>
+            <div class="impact-stat-note">מותר עד ${calc.chem.cLabel} (${fmt(calc.safeMaxChargeA, 1)}A)</div>
           </div>
         `;
 
-        const alerts = [];
-        if (currents.cRateExceeded) {
-          alerts.push(`<div class="alert-bar alert-danger"><strong>⚠ אזהרת C-Rate קריטית (${chem.name}):</strong> זרם הטעינה מה-MPPT (${fmt(currents.maxChargeCurrentA, 1)}A = ${fmt(currents.actualCRate, 2)}C) חורג מקצב הטעינה הבטוח של סוללת ${chem.name} (${fmt(currents.safeMaxChargeA, 1)}A = ${chem.cLabel}). יש להגביל את זרם הטעינה בהגדרות ה-MPPT (מה שיאט את ההתאוששות מסופה), או לעבור ל-LiFePO4.</div>`);
+        if (calc.cRateExceeded) {
+          dom.impactAlert.innerHTML = `
+            <div class="alert-banner alert-danger">
+              <strong>אזהרת קצב טעינה (C-Rate):</strong> זרם הטעינה המרבי מהפאנלים (${fmt(calc.maxChargeA, 1)}A = ${fmt(calc.actualCRate, 2)}C) גבוה מהמותר עבור ${calc.chem.name} (${fmt(calc.safeMaxChargeA, 1)}A = ${calc.chem.cLabel}). יש להגביל זרם טעינה בבקר ה-MPPT או לעבור למצבר LiFePO4.
+            </div>
+          `;
+        } else if (calc.chem.isLeadAcid) {
+          dom.impactAlert.innerHTML = `
+            <div class="alert-banner alert-warn">
+              <strong>שים לב (${calc.chem.name}):</strong> קצב הטעינה תקין (${fmt(calc.actualCRate, 2)}C), אך עומק הפריקה המוגבל (50%) מגדיל משמעותית את הנפח והמשקל בארון (~${fmt(calc.bank.weightKg)} ק"ג) ודורש Battery Balancer בין מצברי ה-12V בטור.
+            </div>
+          `;
         } else {
-          alerts.push(`<div class="alert-bar alert-ok"><strong>✓ קצב טעינה בטוח:</strong> זרם הטעינה המרבי (${fmt(currents.maxChargeCurrentA, 1)}A = ${fmt(currents.actualCRate, 2)}C) נמצא בטווח הבטוח של סוללת ${chem.name} (עד ${chem.cLabel}).</div>`);
+          dom.impactAlert.innerHTML = `
+            <div class="alert-banner alert-ok">
+              <strong>התאמה מלאה:</strong> זרם הטעינה (${fmt(calc.maxChargeA, 1)}A = ${fmt(calc.actualCRate, 2)}C) נמצא בטווח הבטוח של ${calc.chem.name} ומאפשר טעינה מהירה ויעילה לאחר ימי סופה.
+            </div>
+          `;
         }
-        alerts.push(`<div class="alert-bar alert-info"><strong>פרופיל בקר MPPT והערת שטח (${chem.name}):</strong> ${chem.mpptProfile} ${chem.fieldNote}</div>`);
-        el.impactAlerts.innerHTML = alerts.join('');
 
-        // 4. Live 4-Chemistry Comparison Table
-        el.compareBody.innerHTML = allCalcs.map(row => {
-          const isSel = row.chem.id === state.batteryType;
-          const pvDelta = row.pv.actualPvWatts - baseline.pv.actualPvWatts;
-          const pvDeltaTxt = pvDelta === 0 ? 'בסיס' : (pvDelta > 0 ? `+${fmt(pvDelta)}Wp` : `${fmt(pvDelta)}Wp`);
+        // Card 3: Override status
+        const hasOverrides = state.dodOverride !== null || state.effOverride !== null;
+        dom.overrideStatus.textContent = hasOverrides
+          ? 'פעילים ערכים מותאמים ידנית (יתאפסו בהחלפת סוג סוללה או הזנה)'
+          : `ערכי ברירת מחדל עבור ${calc.chem.name} (${calc.chem.dod}% DoD • ${defaultOverallEff(state.chemistry)}% נצילות)`;
+        dom.btnResetOverrides.style.display = hasOverrides ? 'inline' : 'none';
+
+        // Card 4: Summary KPIs (2x2)
+        dom.summarySubtitle.textContent = `עבור ${fmt(calc.watts, Number.isInteger(calc.watts) ? 0 : 1)}W במשך ${calc.hours} שעות ביממה • ${calc.region.name}`;
+
+        dom.kpiPvVal.textContent = `${fmt(calc.panels.totalW)} Wp`;
+        dom.kpiPvMeta.textContent = `${calc.panels.count} × ${calc.panels.singleW}W • זווית ${calc.region.tilt} לדרום`;
+
+        dom.kpiBatVal.textContent = `${fmt(calc.bank.totalWh / 1000, 2)} kWh`;
+        dom.kpiBatMeta.textContent = `${calc.nominalV}V / ${fmt(calc.bank.totalAh)}Ah • ${calc.chem.name} • ~${fmt(calc.bank.weightKg)} ק"ג`;
+
+        dom.kpiMpptVal.textContent = calc.mppt.rating;
+        dom.kpiMpptMeta.textContent = `זרם טעינה מרבי: ${fmt(calc.maxChargeA, 1)}A`;
+
+        dom.kpiBalVal.textContent = `${fmt(Math.round(calc.dailyGrossWh))} Wh/יום`;
+        dom.kpiBalMeta.textContent = `גיבוי בפועל: ${fmt(calc.actualAutonomyDays, 1)} ימים (${fmt(Math.round(calc.actualAutonomyHours))} שעות)`;
+
+        // Card 5: BOM Table
+        dom.bomTag.textContent = `${calc.systemV}V ${calc.isDC ? 'DC' : 'AC'} • ${calc.chem.name}`;
+        const pvWiringNote = calc.panels.count === 1
+          ? `פאנל יחיד לכיוון דרום מלא בזווית ${calc.region.tilt}, ללא הצללות.`
+          : calc.panels.count === 2
+            ? `התקנה לדרום מלא בזווית ${calc.region.tilt}. חיבור במקביל לבקר 100V או בטור לבקר 150V.`
+            : `התקנה לדרום מלא בזווית ${calc.region.tilt}. חיבור במחרוזות טוריות-מקביליות בהתאם למתח ה-Voc של הבקר.`;
+
+        const bomRows = [
+          {
+            name: 'פאנלים סולאריים',
+            spec: `${calc.panels.count} × פאנל מונו-קריסטלי ${calc.panels.singleW}W (סה"כ ${fmt(calc.panels.totalW)}Wp)`,
+            note: pvWiringNote
+          },
+          {
+            name: 'מצברים',
+            spec: calc.bank.configText,
+            note: `${calc.bank.bomNote} אוטונומיה בפועל: ~${fmt(calc.actualAutonomyDays, 1)} ימים ב-DoD ${calc.dod}%.`
+          },
+          {
+            name: 'בקר טעינה MPPT',
+            spec: `${calc.mppt.rating} (זרם טעינה מחושב: ${fmt(calc.maxChargeA, 1)}A)`,
+            note: calc.mppt.note
+          },
+          {
+            name: 'הזנת עומס',
+            spec: calc.loadSupplyText,
+            note: calc.loadSupplyNote
+          },
+          {
+            name: 'הגנות ארון DC וכבילה',
+            spec: `מאמ"ת PV ${calc.pvBreakerA}A DC • פיוז/מאמ"ת מצבר ${calc.batBreakerA}A • מגן ברקים SPD DC${calc.bank.needsBalancer ? ' • Battery Balancer' : ''}`,
+            note: `כבל פאנלים: ${calc.pvCable} | כבל מצבר–בקר נחושת: ${calc.batCable} (אורך קצר ככל הניתן).`
+          }
+        ];
+
+        dom.bomBody.innerHTML = bomRows.map(r => `
+          <tr>
+            <td class="bom-name">${r.name}</td>
+            <td>
+              <span class="bom-spec">${r.spec}</span>
+              <span class="bom-note">${r.note}</span>
+            </td>
+          </tr>
+        `).join('');
+
+        // Card 6: Storm Simulation
+        renderStormChart(calc.sim, calc.chem);
+        if (calc.sim.droppedBelow) {
+          dom.stormPill.className = 'pill pill-red';
+          dom.stormPill.textContent = `אזהרה: ירידה מתחת לסף הפריקה (${calc.sim.minReachedSoC}%)`;
+        } else {
+          dom.stormPill.className = 'pill pill-emerald';
+          dom.stormPill.textContent = `המערכת שורדת את הסופה (מינימום ${calc.sim.minReachedSoC}%)`;
+        }
+
+        // Card 7: Comparison Table
+        dom.compareBody.innerHTML = allChems.map(row => {
+          const isSel = row.chem.id === state.chemistry;
           return `
-            <tr class="${isSel ? 'row-selected' : ''}">
-              <td><strong>${row.chem.name}</strong><div style="font-size:0.72rem;color:var(--slate-500);">${row.chem.heName}</div></td>
-              <td><strong>${row.inputs.dod}%</strong></td>
-              <td><strong>${fmt(row.battery.bank.totalWh / 1000, 2)} kWh</strong><div style="font-size:0.72rem;color:var(--slate-500);">${row.battery.bank.shortSpec}</div></td>
-              <td><strong>${fmt(row.pv.actualPvWatts)} Wp</strong><div style="font-size:0.72rem;color:var(--slate-500);">${row.pv.panelCount}×${inputs.panelWattage}W (${pvDeltaTxt})</div></td>
-              <td><strong>~${fmt(row.battery.bank.weightKg)} ק"ג</strong></td>
-              <td><strong>${row.chem.years}</strong><div style="font-size:0.72rem;color:var(--slate-500);">${row.chem.cycles} מחזורים</div></td>
-              <td><strong>${row.chem.cLabel}</strong>${row.currents.cRateExceeded ? '<div style="font-size:0.7rem;color:var(--red-600);font-weight:700;">חריגת זרם!</div>' : ''}</td>
-              <td style="font-size:0.76rem;">${row.chem.outdoorFit}</td>
-              <td class="no-print" style="text-align:center;">
-                ${isSel
-                  ? '<span class="badge badge-emerald">נבחר</span>'
-                  : `<button type="button" class="btn btn-sm btn-outline btn-pick-chem" data-chem="${row.chem.id}">בחר</button>`}
+            <tr class="${isSel ? 'is-active' : ''}" data-chem="${row.chem.id}" tabindex="0" role="button" aria-label="בחר ${row.chem.name}">
+              <td>
+                <strong>${row.chem.name}</strong>
+                ${isSel ? '<span class="pill pill-emerald" style="margin-right:6px; padding:2px 8px; font-size:0.7rem;">נבחר</span>' : ''}
               </td>
+              <td><strong>${fmt(row.bank.totalWh / 1000, 2)} kWh</strong><br><span style="font-size:0.78rem; color:var(--ink-500);">${row.nominalV}V / ${fmt(row.bank.totalAh)}Ah</span></td>
+              <td><strong>${fmt(row.panels.totalW)} Wp</strong><br><span style="font-size:0.78rem; color:var(--ink-500);">${row.panels.count}×${row.panels.singleW}W</span></td>
+              <td><strong>~${fmt(row.bank.weightKg)} ק"ג</strong></td>
+              <td>${row.chem.cycles}</td>
             </tr>
           `;
         }).join('');
 
-        el.compareBody.querySelectorAll('.btn-pick-chem').forEach(btn => {
-          btn.addEventListener('click', () => selectChemistry(btn.dataset.chem));
-        });
-
-        // 5. Storm Chart & Badge
-        renderSvgChart(simulation, chem);
-        if (!simulation.hitWarning && simulation.endSoC >= 85) {
-          el.stormBadge.className = 'status-pill status-ok';
-          el.stormBadge.textContent = `עובר סופת חורף בהצלחה (מינימום ${simulation.minSoC}%)`;
-        } else if (!simulation.hitWarning) {
-          el.stormBadge.className = 'status-pill status-warn';
-          el.stormBadge.textContent = `עובר סופה אך התאוששות חלקית (סיום ${simulation.endSoC}%)`;
-        } else {
-          el.stormBadge.className = 'status-pill status-danger';
-          el.stormBadge.textContent = `אזהרת פריקה עמוקה! יורד ל-${simulation.minSoC}% (סף ${simulation.minSafeSoC}%)`;
-        }
-
-        // 6. Full BOM Table
-        el.bomBadge.textContent = `${inputs.systemV}V ${inputs.isDC ? 'DC' : 'AC'} • ${chem.name}`;
-        const bomRows = [
-          {
-            item: 'פאנלים סולאריים',
-            spec: `פאנל מונו-קריסטלי ${inputs.panelWattage}W (סה"כ ${fmt(pv.actualPvWatts)}Wp)`,
-            qty: pv.panelCount,
-            note: `התקנה לדרום מלא בזווית ${inputs.regionInfo.tilt} (${inputs.regionInfo.name}), ללא הצללות.`
-          },
-          {
-            item: `מערך מצברים (${chem.name})`,
-            spec: battery.bank.spec,
-            qty: battery.bank.qty,
-            note: `אוטונומיה בפועל: ~${fmt(battery.actualAutonomyDays, 1)} ימים (${fmt(Math.round(battery.actualAutonomyHours))} שעות) ב-DoD ${inputs.dod}%. ${battery.bank.note}`
-          },
-          {
-            item: 'בקר טעינה MPPT',
-            spec: mppt.model,
-            qty: mppt.qty,
-            note: mppt.note
-          },
-          {
-            item: 'הזנת צרכן (עומס)',
-            spec: loadSupply.spec,
-            qty: 1,
-            note: loadSupply.note
-          },
-          {
-            item: 'הגנות DC וברקים',
-            spec: `מאמ"ת PV ${protection.pvBreakerA}A + פיוז/מאמ"ת מצבר ${protection.batBreakerA}A + מאמ"ת עומס ${protection.loadBreakerA}A + SPD Type 2 DC${battery.bank.needsBalancer ? ' + Battery Balancer' : ''}`,
-            qty: '1 סט',
-            note: `הגנה מפני קצר, זרם יתר וברקים.${battery.bank.needsBalancer ? ' כולל מאזן מתח (Battery Balancer) חובה למצברי 12V בטור.' : ''}`
-          },
-          {
-            item: 'כבילה והתקנה',
-            spec: `פאנלים: ${protection.pvCable} | מצבר-בקר: ${protection.batCable}`,
-            qty: 'לפי שטח',
-            note: 'כבל מצבר קצר ככל הניתן (<1.5 מ׳). מומלץ למקם את הפאנלים מעל ארון החוץ כגגון הצללה.'
-          }
-        ];
-
-        el.bomBody.innerHTML = bomRows.map(r => `
-          <tr>
-            <td class="bom-item">${r.item}</td>
-            <td class="bom-spec tabular">${r.spec}</td>
-            <td class="bom-qty tabular">${r.qty}</td>
-            <td class="bom-note">${r.note}</td>
-          </tr>
-        `).join('');
-
-        // 7. Live Formulas
-        el.formulasGrid.innerHTML = `
-          <div class="formula-card">
-            <h4>1. מאזן אנרגיה יומי (כולל נצילות ${chem.name})</h4>
-            <div class="formula-line">נטו: <strong>${inputs.loadWatts}W × ${inputs.hoursPerDay}h = ${fmt(Math.round(energy.dailyNetWh))} Wh/day</strong></div>
-            <div class="formula-line">משיכה מהמצבר (המרה ${Math.round(energy.loadConvEff * 100)}%${energy.inverterStandbyWh > 0 ? ` + עצמית ${Math.round(energy.inverterStandbyWh)}Wh` : ''}): <strong>${fmt(Math.round(energy.batteryDailyDrawWh))} Wh/day</strong></div>
-            <div class="formula-line">ברוטו נדרש מהפאנלים (נצילות סוללה ${Math.round(chem.eff * 100)}% × MPPT 95%): <strong>${fmt(Math.round(energy.dailyGrossWh))} Wh/day</strong></div>
-          </div>
-          <div class="formula-card">
-            <h4>2. חישוב מצבר (${chem.name} • DoD ${inputs.dod}%)</h4>
-            <div class="formula-line">אנרגיה נדרשת: <strong>(${fmt(Math.round(energy.batteryDailyDrawWh))} × ${inputs.autonomyDays}) / ${(inputs.dod / 100).toFixed(2)} = ${fmt(Math.round(battery.requiredBatteryWh))} Wh</strong></div>
-            <div class="formula-line">קיבולת ב-${inputs.nominalV}V: <strong>${fmt(battery.requiredBatteryAh, 1)} Ah</strong></div>
-            <div class="formula-line">מערך נבחר: <strong>${battery.bank.shortSpec} (${fmt(battery.bank.totalWh / 1000, 2)} kWh, ~${fmt(battery.bank.weightKg)} ק"ג)</strong></div>
-          </div>
-          <div class="formula-card">
-            <h4>3. חישוב פאנלים (חורף ${inputs.winterPSH}h PSH)</h4>
-            <div class="formula-line">מינימום חורף: <strong>${fmt(Math.round(energy.dailyGrossWh))} / ${inputs.winterPSH}h = ${fmt(Math.round(pv.minPvWatts))} Wp</strong></div>
-            <div class="formula-line">כולל Recovery (${inputs.recoveryFactor}x): <strong>${fmt(Math.round(pv.recommendedPvWatts))} Wp</strong></div>
-            <div class="formula-line">מערך נבחר: <strong>${pv.panelCount} × ${inputs.panelWattage}W = ${fmt(pv.actualPvWatts)} Wp</strong></div>
-          </div>
-          <div class="formula-card">
-            <h4>4. זרמים, C-Rate והגנות</h4>
-            <div class="formula-line">זרם טעינה מרבי: <strong>${fmt(pv.actualPvWatts)}W / ${inputs.nominalV}V = ${fmt(currents.maxChargeCurrentA, 1)}A (${fmt(currents.actualCRate, 2)}C)</strong></div>
-            <div class="formula-line">זרם טעינה בטוח ל-${chem.name}: <strong>${fmt(currents.safeMaxChargeA, 1)}A (${chem.cLabel})</strong></div>
-            <div class="formula-line">בקר: <strong>${mppt.shortModel}</strong> | מאמ"ת מצבר: <strong>${protection.batBreakerA}A</strong></div>
-          </div>
-        `;
-      }
-
-      // Sync UI Helpers
-      function syncPowerUI() {
-        const w = Number(state.loadWatts);
-        el.badgePower.textContent = `${fmt(w, Number.isInteger(w) ? 0 : 1)} W`;
-        el.freeRangeBadge.style.display = (w < 10 || w > 500) ? 'inline-flex' : 'none';
-        el.sliderPower.value = Math.min(500, Math.max(10, w));
-
-        document.querySelectorAll('.preset-chip').forEach(btn => {
-          btn.classList.toggle('active', Number(btn.dataset.watts) === w);
+        dom.compareBody.querySelectorAll('tr').forEach(tr => {
+          tr.addEventListener('click', () => selectChemistry(tr.dataset.chem));
+          tr.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectChemistry(tr.dataset.chem);
+            }
+          });
         });
       }
 
-      function syncAllControls() {
-        el.inputPower.value = state.loadWatts;
-        syncPowerUI();
-
-        el.selectRegion.value = state.region;
-        el.sliderHours.value = state.hoursPerDay;
-        el.valHours.textContent = `${state.hoursPerDay} שעות`;
-
-        el.sliderPSH.value = state.winterPSH;
-        el.valPSH.textContent = `${Number(state.winterPSH).toFixed(1)} שעות`;
-
-        el.sliderAutonomy.value = state.autonomyDays;
-        el.valAutonomy.textContent = `${Number(state.autonomyDays).toFixed(1)} ימים`;
-
-        el.sliderRecovery.value = state.recoveryFactor;
-        el.valRecovery.textContent = `${Number(state.recoveryFactor).toFixed(2)}x`;
-
-        el.sliderDoD.value = state.dod;
-        el.valDoD.textContent = `${state.dod}%`;
-
-        document.querySelectorAll('#segVoltage .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.volt === String(state.voltageMode)));
-        document.querySelectorAll('#segLoadType .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.loadtype === state.loadType));
-        document.querySelectorAll('#segPanelW .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.panelw) === Number(state.panelWattage)));
+      /* ========================================================================
+         Control Sync & Event Wiring
+         ======================================================================== */
+      function syncPowerControls() {
+        const w = Number(state.watts);
+        dom.livePowerBadge.textContent = `${fmt(w, Number.isInteger(w) ? 0 : 1)} W`;
+        dom.freeRangeBadge.style.display = (w > 300 || w < 10) ? 'inline-flex' : 'none';
+        dom.sliderPower.value = Math.min(300, Math.max(10, w));
+        document.querySelectorAll('.chip').forEach(c => {
+          c.classList.toggle('active', Number(c.dataset.watts) === w);
+        });
       }
 
-      // Event Listeners
-      el.inputPower.addEventListener('input', e => {
-        const val = parseFloat(e.target.value);
-        if (!isNaN(val) && val > 0) {
-          state.loadWatts = val;
-          syncPowerUI();
+      function syncAdvancedSliders() {
+        const chem = CHEMISTRIES[state.chemistry];
+        const dod = state.dodOverride !== null ? state.dodOverride : chem.dod;
+        const eff = state.effOverride !== null ? state.effOverride : defaultOverallEff(state.chemistry);
+        dom.sliderDoD.value = dod;
+        dom.valDoD.textContent = `${dod}%`;
+        dom.sliderEff.value = eff;
+        dom.valEff.textContent = `${eff}%`;
+      }
+
+      function selectChemistry(chemId) {
+        state.chemistry = chemId;
+        state.dodOverride = null;
+        state.effOverride = null;
+        syncAdvancedSliders();
+        render();
+      }
+
+      // Power input & slider
+      dom.inputPower.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) {
+          state.watts = v;
+          syncPowerControls();
           render();
         }
       });
 
-      el.sliderPower.addEventListener('input', e => {
-        state.loadWatts = Number(e.target.value);
-        el.inputPower.value = state.loadWatts;
-        syncPowerUI();
+      dom.sliderPower.addEventListener('input', e => {
+        state.watts = Number(e.target.value);
+        dom.inputPower.value = state.watts;
+        syncPowerControls();
         render();
       });
 
-      el.btnPowerMinus.addEventListener('click', () => {
-        state.loadWatts = Math.max(1, Math.round((Number(state.loadWatts) - 10) * 10) / 10);
-        el.inputPower.value = state.loadWatts;
-        syncPowerUI();
+      dom.btnMinus.addEventListener('click', () => {
+        state.watts = Math.max(1, Math.round((Number(state.watts) - 10) * 10) / 10);
+        dom.inputPower.value = state.watts;
+        syncPowerControls();
         render();
       });
 
-      el.btnPowerPlus.addEventListener('click', () => {
-        state.loadWatts = Math.round((Number(state.loadWatts) + 10) * 10) / 10;
-        el.inputPower.value = state.loadWatts;
-        syncPowerUI();
+      dom.btnPlus.addEventListener('click', () => {
+        state.watts = Math.round((Number(state.watts) + 10) * 10) / 10;
+        dom.inputPower.value = state.watts;
+        syncPowerControls();
         render();
       });
 
-      document.querySelectorAll('.preset-chip').forEach(btn => {
+      document.querySelectorAll('.chip').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.loadWatts = Number(btn.dataset.watts);
-          el.inputPower.value = state.loadWatts;
-          syncPowerUI();
+          state.watts = Number(btn.dataset.watts);
+          dom.inputPower.value = state.watts;
+          syncPowerControls();
           render();
         });
       });
 
-      el.selectRegion.addEventListener('change', e => {
+      // Dropdowns
+      dom.selectRegion.addEventListener('change', e => {
         state.region = e.target.value;
-        if (state.region !== 'custom') {
-          state.winterPSH = REGIONS[state.region].psh;
-          el.sliderPSH.value = state.winterPSH;
-          el.valPSH.textContent = `${state.winterPSH.toFixed(1)} שעות`;
-        }
+        state.psh = REGIONS[state.region].psh;
+        dom.sliderPSH.value = state.psh;
+        dom.valPSH.textContent = `${state.psh.toFixed(1)} שעות`;
         render();
       });
 
-      el.sliderHours.addEventListener('input', e => {
-        state.hoursPerDay = Number(e.target.value);
-        el.valHours.textContent = `${state.hoursPerDay} שעות`;
+      dom.selectSupply.addEventListener('change', e => {
+        state.supply = e.target.value;
+        state.effOverride = null;
+        syncAdvancedSliders();
         render();
       });
 
-      el.sliderPSH.addEventListener('input', e => {
-        state.winterPSH = Number(e.target.value);
-        state.region = 'custom';
-        el.selectRegion.value = 'custom';
-        el.valPSH.textContent = `${state.winterPSH.toFixed(1)} שעות`;
+      // Parameter sliders
+      dom.sliderHours.addEventListener('input', e => {
+        state.hours = Number(e.target.value);
+        dom.valHours.textContent = `${state.hours} שעות`;
         render();
       });
 
-      el.sliderAutonomy.addEventListener('input', e => {
-        state.autonomyDays = Number(e.target.value);
-        el.valAutonomy.textContent = `${state.autonomyDays.toFixed(1)} ימים`;
+      dom.sliderAutonomy.addEventListener('input', e => {
+        state.autonomy = Number(e.target.value);
+        dom.valAutonomy.textContent = `${state.autonomy.toFixed(1)} ימים`;
         render();
       });
 
-      el.sliderRecovery.addEventListener('input', e => {
-        state.recoveryFactor = Number(e.target.value);
-        el.valRecovery.textContent = `${state.recoveryFactor.toFixed(2)}x`;
+      dom.sliderRecovery.addEventListener('input', e => {
+        state.recovery = Number(e.target.value);
+        dom.valRecovery.textContent = `${state.recovery.toFixed(2)}x`;
         render();
       });
 
-      el.sliderDoD.addEventListener('input', e => {
-        state.dod = Number(e.target.value);
-        state.dodManual = true;
-        el.valDoD.textContent = `${state.dod}%`;
+      dom.sliderPSH.addEventListener('input', e => {
+        state.psh = Number(e.target.value);
+        dom.valPSH.textContent = `${state.psh.toFixed(1)} שעות`;
         render();
       });
 
-      el.btnResetDoD.addEventListener('click', () => {
-        state.dod = CHEMISTRIES[state.batteryType].dod;
-        state.dodManual = false;
-        syncAllControls();
+      // Advanced manual overrides
+      dom.sliderDoD.addEventListener('input', e => {
+        state.dodOverride = Number(e.target.value);
+        dom.valDoD.textContent = `${state.dodOverride}%`;
         render();
       });
 
-      document.querySelectorAll('#segVoltage .seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.voltageMode = btn.dataset.volt;
-          syncAllControls();
-          render();
-        });
-      });
-
-      document.querySelectorAll('#segLoadType .seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.loadType = btn.dataset.loadtype;
-          syncAllControls();
-          render();
-        });
-      });
-
-      document.querySelectorAll('#segPanelW .seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.panelWattage = Number(btn.dataset.panelw);
-          syncAllControls();
-          render();
-        });
-      });
-
-      el.btnReset.addEventListener('click', () => {
-        state = { ...DEFAULTS };
-        syncAllControls();
+      dom.sliderEff.addEventListener('input', e => {
+        state.effOverride = Number(e.target.value);
+        dom.valEff.textContent = `${state.effOverride}%`;
         render();
-        showToast('המערכת אופסה לברירת המחדל (60W 24/7 ברינתיה • LiFePO4)');
       });
 
-      el.btnPrint.addEventListener('click', () => window.print());
+      dom.btnResetOverrides.addEventListener('click', () => {
+        state.dodOverride = null;
+        state.effOverride = null;
+        syncAdvancedSliders();
+        render();
+      });
 
-      el.btnCopy.addEventListener('click', () => {
-        if (!lastCalc) return;
-        const { chem, inputs, energy, battery, pv, mppt, currents, loadSupply, protection } = lastCalc;
-        const text = [
-          `מפרט מערכת סולארית Off-Grid (${inputs.loadWatts}W × ${inputs.hoursPerDay} שעות | ${inputs.regionInfo.name})`,
-          `סוג סוללה: ${chem.name} (${chem.heName}) • DoD ${inputs.dod}% • נצילות ${Math.round(chem.eff * 100)}%`,
+      // Header utility actions
+      dom.btnPrint.addEventListener('click', () => window.print());
+
+      let toastTimer = null;
+      function showToast(msg) {
+        dom.toast.textContent = msg;
+        dom.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2400);
+      }
+
+      dom.btnCopy.addEventListener('click', () => {
+        if (!currentCalc) return;
+        const c = currentCalc;
+        const lines = [
+          `מפרט מערכת סולארית Off-Grid (${c.watts}W × ${c.hours} שעות | ${c.region.name})`,
+          `סוג סוללה: ${c.chem.name} | מתח מערכת: ${c.systemV}V ${c.isDC ? 'DC' : 'AC'}`,
           `--------------------------------------------------`,
-          `• צריכה יומית: ${fmt(Math.round(energy.dailyNetWh))}Wh נטו | ${fmt(Math.round(energy.dailyGrossWh))}Wh ברוטו`,
-          `• פאנלים סולאריים: ${pv.panelCount} × ${inputs.panelWattage}W (סה"כ ${fmt(pv.actualPvWatts)}Wp) | זווית ${inputs.regionInfo.tilt} לדרום`,
-          `• מערך מצברים: ${battery.bank.spec} (~${fmt(battery.actualAutonomyDays, 1)} ימי אוטונומיה)`,
-          `• בקר טעינה: ${mppt.model} (כמות: ${mppt.qty}, זרם מרבי: ${fmt(currents.maxChargeCurrentA, 1)}A)`,
-          `• הזנת עומס: ${loadSupply.spec}`,
-          `• הגנות DC: מאמ"ת PV ${protection.pvBreakerA}A | מאמ"ת מצבר ${protection.batBreakerA}A | מאמ"ת עומס ${protection.loadBreakerA}A | SPD Type 2${battery.bank.needsBalancer ? ' | Battery Balancer' : ''}`,
-          `• כבילה: פאנלים ${protection.pvCable} | מצבר ${protection.batCable}`
+          `• פאנלים סולאריים: ${c.panels.count} × ${c.panels.singleW}W (סה"כ ${fmt(c.panels.totalW)}Wp) | זווית ${c.region.tilt} לדרום`,
+          `• מצברים: ${c.bank.configText} | משקל משוער: ~${fmt(c.bank.weightKg)} ק"ג | אוטונומיה: ~${fmt(c.actualAutonomyDays, 1)} ימים`,
+          `• בקר טעינה MPPT: ${c.mppt.rating} (זרם טעינה מרבי: ${fmt(c.maxChargeA, 1)}A)`,
+          `• הזנת עומס: ${c.loadSupplyText}`,
+          `• הגנות וכבילה: מאמ"ת PV ${c.pvBreakerA}A | מאמ"ת מצבר ${c.batBreakerA}A | SPD DC${c.bank.needsBalancer ? ' | Battery Balancer' : ''} | כבל מצבר ${c.batCable}`,
+          `--------------------------------------------------`,
+          `נוצר על ידי בר פרץ`
         ].join('\n');
 
         const ta = document.createElement('textarea');
-        ta.value = text;
+        ta.value = lines;
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('המפרט המלא הועתק ללוח בהצלחה!');
+          showToast('המפרט הועתק ללוח בהצלחה');
         } catch (err) {
           showToast('לא ניתן להעתיק אוטומטית בדפדפן זה');
         }
         document.body.removeChild(ta);
       });
 
-      let toastTimer = null;
-      function showToast(msg) {
-        el.toast.textContent = msg;
-        el.toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2600);
-      }
-
-      // Initialize
-      syncAllControls();
+      // Boot
+      syncPowerControls();
+      syncAdvancedSliders();
       render();
     })();
   </script>
