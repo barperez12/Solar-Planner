@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מתכנן רוחב פס, אחסון ו-RAID למצלמות אבטחה (CCTV)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Heebo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- PDF.js CDN (Client-side PDF text extraction fallback) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Clean high-contrast range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+
+    /* Selectable cards */
+    .card-selectable {
+      transition: all 0.16s ease;
+    }
+    .card-selectable:hover {
+      border-color: #818cf8;
+    }
+    .card-selected {
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+    }
+
+    /* Formal Engineering Report Print Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-break-inside {
+        break-inside: avoid;
+      }
+      section {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        margin-bottom: 16px !important;
+      }
+      header {
+        position: static !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Container (No alert() used) -->
+  <div id="toastContainer" class="fixed top-5 left-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none no-print"></div>
+
+  <!-- Deep Navy Sticky Header -->
+  <header class="bg-[#0f172a] text-white border-b border-slate-800 sticky top-0 z-30 shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">מתכנן רוחב פס, אחסון ו-RAID למצלמות אבטחה (CCTV)</h1>
+          <p class="text-xs sm:text-sm text-slate-400 font-medium">מנוע הנדסי מבוסס BPP • ניתוח דאטאשיט AI/מקומי • כיול מקדמים • מחשבון מערך דיסקים</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="scrollToId('raidSection')" class="px-3.5 py-2 text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition">
+          מחשבון RAID
+        </button>
+        <button onclick="scrollToId('projectSection')" class="px-3.5 py-2 text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl transition flex items-center gap-2">
+          <span>סל פרויקט</span>
+          <span id="headerBasketCount" class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-xs font-extrabold bg-white text-indigo-700 rounded-full">0</span>
+        </button>
+        <button onclick="window.print()" class="px-3.5 py-2 text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>הדפסה / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Generous Vertical Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+
+    <!-- Formal Print Header -->
+    <div class="hidden print:block border-b-2 border-slate-900 pb-4 mb-6">
+      <h1 class="text-2xl font-black text-slate-900">דוח הנדסי: תכנון רוחב פס, אחסון ו-RAID למערכת CCTV</h1>
+      <p class="text-sm text-slate-600 mt-1">הופק באמצעות מתכנן רוחב פס, אחסון ו-RAID • מבוסס מודל BPP ומקדמי קידוד</p>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 1: ניתוח דאטאשיט אוטומטי (Gemini AI + Local PDF.js Fallback)
+    ====================================================================== -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
+      <div class="px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-base shadow-sm">1</span>
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">ניתוח דאטאשיט אוטומטי (AI + מנוע חילוץ מקומי)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">העלה PDF, תמונה או הדבק טקסט מפרט — המערכת מחלצת את הנתונים וממלאת את המחשבון אוטומטית</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleElement('apiKeyPanel')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span>הגדרות מפתח Gemini API (להרצה עצמאית ב-GitHub Pages)</span>
+        </button>
+      </div>
+
+      <!-- Collapsible API Key Panel -->
+      <div id="apiKeyPanel" class="hidden px-6 py-4 bg-indigo-50/70 border-b border-indigo-100 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="geminiApiKeyInput" class="text-xs sm:text-sm font-bold text-indigo-950">מפתח Gemini API (נשמר מקומית בדפדפן ב-localStorage בלבד):</label>
+          <span id="apiKeyStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">ללא מפתח מותאם (מצב אוטומטי / Fallback מקומי)</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input type="password" id="geminiApiKeyInput" placeholder="הדבק כאן מפתח AIza... (אופציונלי — בסביבת Preview עובד ללא מפתח, וב-GitHub Pages יש Fallback מקומי ל-PDF)"
+            class="flex-1 min-w-[240px] rounded-xl border border-indigo-200 bg-white px-4 py-2 text-sm outline-none focus:border-indigo-500" />
+          <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">שמור מפתח</button>
+          <button type="button" onclick="clearApiKey()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold transition">נקה</button>
+        </div>
+        <p class="text-[11px] text-indigo-900/80">
+          אם אין מפתח מוגדר ב-GitHub Pages או שהקריאה ל-API נכשלת, המערכת תעבור אוטומטית למנוע החילוץ המקומי (PDF.js + Regex) ותציג לך באיזה מצב בוצע הניתוח.
+        </p>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <!-- Tabs -->
+        <div class="flex gap-2 p-1 bg-slate-100 rounded-xl w-fit">
+          <button id="tabFileBtn" type="button" onclick="switchUploadTab('file')" class="px-4 py-2 text-sm font-bold rounded-lg bg-white text-indigo-700 shadow-sm transition">
+            העלאת קובץ (PDF / תמונה)
+          </button>
+          <button id="tabTextBtn" type="button" onclick="switchUploadTab('text')" class="px-4 py-2 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            הדבקת טקסט ממפרט
+          </button>
+        </div>
+
+        <!-- File Drop Zone -->
+        <div id="fileUploadPane">
+          <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/40 rounded-2xl p-8 text-center cursor-pointer transition group">
+            <input type="file" id="datasheetFileInput" accept=".pdf,image/png,image/jpeg,image/webp,.txt" class="hidden" />
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-indigo-600 group-hover:scale-105 transition mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <p class="text-base font-extrabold text-slate-800">גרור לכאן קובץ דאטאשיט או לחץ לבחירה</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">תומך ב-PDF, תמונות (PNG, JPG, WEBP) וקבצי TXT</p>
+            <div id="selectedFileBadge" class="hidden mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-sm font-bold">
+              <span id="selectedFileName"></span>
+              <button type="button" onclick="clearSelectedFile(event)" class="text-indigo-500 hover:text-rose-600 mr-1 font-black">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text Paste Area -->
+        <div id="textPastePane" class="hidden">
+          <textarea id="datasheetTextInput" rows="5"
+            class="w-full rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 p-4 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition"
+            placeholder="הדבק כאן טקסט מתוך דאטאשיט (למשל: Axis P3267-LVE, 1/2.7&quot; CMOS, 2592x1944, 25/30 fps, H.265, Zipstream, 0.13 lux, 32 Kbps - 16 Mbps)..."></textarea>
+        </div>
+
+        <!-- Action Row -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <button id="analyzeBtn" type="button" onclick="analyzeDatasheet()"
+            class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-sm transition flex items-center gap-2.5 disabled:opacity-60">
+            <svg id="analyzeIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+            <svg id="analyzeSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span id="analyzeBtnText">נתח דאטאשיט ומלא פרמטרים</span>
+          </button>
+          <span class="text-xs text-slate-500">מחלץ רזולוציה, FPS, קודק, דחיסה חכמה, סוג חיישן וגבולות Bitrate.</span>
+        </div>
+
+        <!-- Extracted Results Summary -->
+        <div id="aiResultCard" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/80 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-black">✓</span>
+              <div>
+                <h3 class="font-extrabold text-emerald-950 text-base">נתוני הדאטאשיט חולצו והוזנו למחשבון</h3>
+                <p id="aiModeBadge" class="text-xs font-bold text-emerald-800"></p>
+              </div>
+            </div>
+            <button type="button" onclick="document.getElementById('aiResultCard').classList.add('hidden')" class="text-xs font-bold text-emerald-700 hover:text-emerald-950 px-2.5 py-1 rounded-lg hover:bg-emerald-100">הסתר</button>
+          </div>
+          <div id="aiResultGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm"></div>
+          <div id="aiResultNotes" class="text-xs sm:text-sm text-emerald-950 bg-white/85 rounded-xl p-3.5 border border-emerald-100"></div>
+        </div>
+
+        <!-- Quick Sample Presets -->
+        <div class="pt-4 border-t border-slate-100">
+          <p class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-3">דגמים לדוגמה לבדיקה מיידית (Presets):</p>
+          <div class="flex flex-wrap gap-2.5" id="presetsContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 2: מחשבון הנדסי למצלמה (BPP Engineering Model)
+    ====================================================================== -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-slate-900 text-white font-extrabold flex items-center justify-center text-base">2</span>
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">מחשבון הנדסי למצלמה (מודל BPP)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">הגדר את מאפייני המצלמה, הסצנה, התאורה והרשת — כל שינוי מתעדכן בזמן אמת</p>
+          </div>
+        </div>
+        <span id="customCalibActivePill" class="hidden px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
+          ⚡ כיול מקדמים מותאם אישית פעיל
+        </span>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-9">
+
+        <!-- 2.1 Model Name & Quantity -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+          <div class="md:col-span-7">
+            <label for="cameraName" class="block text-sm font-extrabold text-slate-800 mb-2">שם הדגם / תיאור המצלמה</label>
+            <input type="text" id="cameraName" value="Hikvision 4MP ColorVu (1/1.8&quot;)"
+              class="w-full rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 px-4 py-2.5 text-sm font-bold text-slate-900 outline-none transition" />
+          </div>
+          <div class="md:col-span-5">
+            <label for="quantityInput" class="block text-sm font-extrabold text-slate-800 mb-2">כמות מצלמות</label>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepQuantity(-1)" class="w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-200 font-black text-lg text-slate-700 transition">−</button>
+              <input type="number" id="quantityInput" min="1" max="5000" value="1"
+                class="flex-1 h-11 text-center rounded-xl border border-slate-300 focus:border-indigo-500 text-base font-extrabold text-indigo-700 outline-none" />
+              <button type="button" onclick="stepQuantity(1)" class="w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-200 font-black text-lg text-slate-700 transition">+</button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 2.2 Resolution -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="resolutionPreset" class="text-sm font-extrabold text-slate-800">רזולוציה (פיקסלים)</label>
+            <span id="mpBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">3.69 MP</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div class="sm:col-span-6">
+              <select id="resolutionPreset" onchange="onResolutionPresetChange(this.value)"
+                class="w-full rounded-xl border border-slate-300 focus:border-indigo-500 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 outline-none">
+                <option value="1920x1080">2MP Full HD (1920×1080)</option>
+                <option value="2560x1440" selected>4MP QHD (2560×1440)</option>
+                <option value="2592x1944">5MP (2592×1944)</option>
+                <option value="3072x2048">6MP (3072×2048)</option>
+                <option value="3840x2160">8MP 4K UHD (3840×2160)</option>
+                <option value="4000x3000">12MP (4000×3000)</option>
+                <option value="custom">רזולוציה מותאמת אישית (Custom)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <div class="flex items-center gap-2">
+                <label for="resWidth" class="text-xs font-bold text-slate-500 shrink-0">רוחב (W):</label>
+                <input type="number" id="resWidth" value="2560" min="320" max="8192"
+                  class="w-full rounded-xl border border-slate-300 focus:border-indigo-500 px-3 py-2 text-sm font-bold text-slate-900 outline-none" />
+              </div>
+            </div>
+            <div class="sm:col-span-3">
+              <div class="flex items-center gap-2">
+                <label for="resHeight" class="text-xs font-bold text-slate-500 shrink-0">גובה (H):</label>
+                <input type="number" id="resHeight" value="1440" min="240" max="8192"
+                  class="w-full rounded-xl border border-slate-300 focus:border-indigo-500 px-3 py-2 text-sm font-bold text-slate-900 outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 2.3 FPS Slider with Badge, Input & Scale -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label for="fpsInput" class="text-sm font-extrabold text-slate-800">קצב פריימים (FPS)</label>
+              <span id="fpsLiveBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">25 FPS</span>
+              <span id="fpsFactorBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">מקדם: ×1.00</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="fpsInput" min="1" max="60" value="25"
+                class="w-20 text-center rounded-lg border border-slate-300 focus:border-indigo-500 px-2 py-1 text-sm font-extrabold text-indigo-700 outline-none" />
+              <span class="text-xs font-bold text-slate-500">FPS</span>
+            </div>
+          </div>
+          <input type="range" id="fpsSlider" min="1" max="60" value="25" class="w-full" />
+          <div class="flex justify-between text-xs text-slate-500 font-semibold px-0.5">
+            <button type="button" onclick="setFps(1)" class="hover:text-indigo-600">1</button>
+            <button type="button" onclick="setFps(10)" class="hover:text-indigo-600">10</button>
+            <button type="button" onclick="setFps(15)" class="hover:text-indigo-600">15</button>
+            <button type="button" onclick="setFps(25)" class="hover:text-indigo-600 font-extrabold text-slate-700">25</button>
+            <button type="button" onclick="setFps(30)" class="hover:text-indigo-600">30</button>
+            <button type="button" onclick="setFps(60)" class="hover:text-indigo-600">60</button>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 2.4 Codec & Smart Compression -->
+        <div class="space-y-5">
+          <div>
+            <label class="block text-sm font-extrabold text-slate-800 mb-3">קודק וידאו (<span dir="ltr">K_codec</span>)</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="codecCards">
+              <button type="button" onclick="selectCodec('H.264')" data-codec="H.264" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-slate-900">H.264</span>
+                  <span id="badgeCodecH264" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">×1.00</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">נקודת ייחוס סטנדרטית</p>
+              </button>
+              <button type="button" onclick="selectCodec('H.265')" data-codec="H.265" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-slate-900">H.265</span>
+                  <span id="badgeCodecH265" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">×0.65</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">יעילות גבוהה (~35% חיסכון)</p>
+              </button>
+              <button type="button" onclick="selectCodec('AV1')" data-codec="AV1" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-slate-900">AV1</span>
+                  <span id="badgeCodecAV1" class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">×0.55</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">קודק דור חדש</p>
+              </button>
+              <button type="button" onclick="selectCodec('MJPEG')" data-codec="MJPEG" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-slate-900">MJPEG</span>
+                  <span id="badgeCodecMJPEG" class="text-xs font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700">×4.00</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">דחיסת פריים בודד</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Smart Compression Toggle -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex-1 min-w-[240px] space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-extrabold text-slate-900">דחיסה חכמה (<span dir="ltr">K_smart</span>)</span>
+                <span id="smartFactorBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">×0.70</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-500">טכנולוגיה:</span>
+                <input type="text" id="smartNameInput" value="Zipstream / WiseStream / H.265+"
+                  class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-700 w-64 outline-none focus:border-indigo-400" />
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="smartCodecToggle" checked class="sr-only peer" />
+              <div class="w-12 h-6 bg-slate-300 rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 2.5 Scene Complexity -->
+        <div class="space-y-3">
+          <label class="block text-sm font-extrabold text-slate-800">מורכבות ותנועה בסצנה (<span dir="ltr">K_scene</span>)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="sceneCards">
+            <button type="button" onclick="selectScene('low')" data-scene="low" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-extrabold text-slate-900">נמוכה</span>
+                <span id="badgeSceneLow" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">×0.65</span>
+              </div>
+              <p class="text-xs text-slate-500">מסדרון שקט, מחסן, משרד סגור</p>
+            </button>
+            <button type="button" onclick="selectScene('medium')" data-scene="medium" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-extrabold text-slate-900">בינונית</span>
+                <span id="badgeSceneMedium" class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">×1.00</span>
+              </div>
+              <p class="text-xs text-slate-500">רחוב שקט, לובי, חניון, פארק</p>
+            </button>
+            <button type="button" onclick="selectScene('high')" data-scene="high" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-extrabold text-slate-900">גבוהה</span>
+                <span id="badgeSceneHigh" class="text-xs font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700">×1.50</span>
+              </div>
+              <p class="text-xs text-slate-500">כביש ראשי, כיכר, צמחייה ברוח</p>
+            </button>
+            <button type="button" onclick="selectScene('extreme')" data-scene="extreme" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-extrabold text-slate-900">קיצונית</span>
+                <span id="badgeSceneExtreme" class="text-xs font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700">×2.00</span>
+              </div>
+              <p class="text-xs text-slate-500">צפיפות קהל ותנועה מתמדת</p>
+            </button>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 2.6 Sensor / Night & Day Hours -->
+        <div class="space-y-4">
+          <label class="block text-sm font-extrabold text-slate-800">איכות חיישן בתנאי לילה (<span dir="ltr">K_night</span>)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="sensorCards">
+            <button type="button" onclick="selectSensor('premium')" data-sensor="premium" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-extrabold text-slate-900">פרימיום (1/1.2"–1/1.8")</span>
+                <span id="badgeSensorPremium" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">×1.20</span>
+              </div>
+              <p class="text-xs text-slate-500">רעש לילה נמוך (ColorVu / Lightfinder / &lt;0.005 Lux)</p>
+            </button>
+            <button type="button" onclick="selectSensor('standard')" data-sensor="standard" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-extrabold text-slate-900">סטנדרטי (1/2.7"–1/2.8")</span>
+                <span id="badgeSensorStandard" class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">×1.45</span>
+              </div>
+              <p class="text-xs text-slate-500">חיישן נפוץ לרוב המצלמות (0.01–0.05 Lux)</p>
+            </button>
+            <button type="button" onclick="selectSensor('basic')" data-sensor="basic" class="card-selectable text-right p-4 rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-extrabold text-slate-900">בסיסי (1/3" ומטה)</span>
+                <span id="badgeSensorBasic" class="text-xs font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700">×1.75</span>
+              </div>
+              <p class="text-xs text-slate-500">רעש דיגיטלי גבוה המקפיץ את ה-Bitrate בלילה</p>
+            </button>
+          </div>
+
+          <!-- Day Hours Slider -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-slate-700">שעות יום ביממה:</span>
+                <span id="dayHoursBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">☀ 12 שעות יום / ☾ 12 שעות לילה</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="dayHoursInput" min="0" max="24" value="12"
+                  class="w-16 text-center rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-extrabold text-slate-800 outline-none" />
+                <span class="text-xs text-slate-500">שעות</span>
+              </div>
+            </div>
+            <input type="range" id="dayHoursSlider" min="0" max="24" value="12" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500 font-semibold">
+              <span>0</span><span>6</span><span>12</span><span>18</span><span>24</span>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 2.7 GOP, Rate Control & Datasheet Bitrate Bounds -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- GOP -->
+          <div class="space-y-3">
+            <label class="block text-sm font-extrabold text-slate-800">מרווח Keyframe / GOP (<span dir="ltr">K_gop</span>)</label>
+            <div class="grid grid-cols-3 gap-2.5" id="gopCards">
+              <button type="button" onclick="selectGop('1s')" data-gop="1s" class="card-selectable p-3.5 rounded-xl border border-slate-200 bg-white text-center">
+                <div class="font-extrabold text-sm text-slate-900">1 שנייה</div>
+                <div id="badgeGop1s" class="text-xs text-slate-500 mt-0.5">×1.00</div>
+              </button>
+              <button type="button" onclick="selectGop('2s')" data-gop="2s" class="card-selectable p-3.5 rounded-xl border border-slate-200 bg-white text-center">
+                <div class="font-extrabold text-sm text-slate-900">2 שניות</div>
+                <div id="badgeGop2s" class="text-xs text-slate-500 mt-0.5">×0.85</div>
+              </button>
+              <button type="button" onclick="selectGop('4s')" data-gop="4s" class="card-selectable p-3.5 rounded-xl border border-slate-200 bg-white text-center">
+                <div class="font-extrabold text-sm text-slate-900">4 שניות</div>
+                <div id="badgeGop4s" class="text-xs text-slate-500 mt-0.5">×0.75 Dynamic</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rate Control & Bounds -->
+          <div class="space-y-3">
+            <label class="block text-sm font-extrabold text-slate-800">בקרת קצב (VBR / CBR) וגבולות דאטאשיט</label>
+            <div class="flex gap-2">
+              <button type="button" id="modeVbrBtn" onclick="selectBitrateMode('VBR')" class="flex-1 py-2.5 px-3 rounded-xl border text-xs font-extrabold transition">VBR (משתנה - מומלץ)</button>
+              <button type="button" id="modeCbrBtn" onclick="selectBitrateMode('CBR')" class="flex-1 py-2.5 px-3 rounded-xl border text-xs font-extrabold transition">CBR / MBR (תקרה ידנית)</button>
+            </div>
+            <div id="cbrCapContainer" class="hidden flex items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
+              <label for="cbrCapInput" class="text-xs font-extrabold text-amber-900">תקרת Bitrate ידנית (Mbps):</label>
+              <input type="number" id="cbrCapInput" step="0.5" min="0.5" max="100" value="4"
+                class="w-24 text-center rounded-lg border border-amber-300 bg-white px-2 py-1 text-sm font-extrabold text-amber-900 outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="minBitrateKbps" class="text-xs font-bold text-slate-600">Min (Kbps):</label>
+                <input type="number" id="minBitrateKbps" min="0" max="5000" value="32"
+                  class="w-20 text-center rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-extrabold text-slate-800 outline-none" />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label for="maxBitrateMbps" class="text-xs font-bold text-slate-600">Max (Mbps):</label>
+                <input type="number" id="maxBitrateMbps" min="1" max="200" value="16"
+                  class="w-20 text-center rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-extrabold text-slate-800 outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 2.8 Sub-stream, Overhead, Retention & Recording Hours -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Sub-stream & Overhead -->
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2 cursor-pointer text-xs font-extrabold text-slate-800">
+                  <input type="checkbox" id="subStreamToggle" checked class="w-4 h-4 rounded text-indigo-600" />
+                  <span>סטרים משני (Sub-Stream לצפייה/מוקד)</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <span id="subStreamBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">0.5 Mbps</span>
+                  <input type="number" id="subStreamInput" step="0.1" min="0.1" max="2.0" value="0.5"
+                    class="w-16 text-center rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-xs font-extrabold text-slate-800 outline-none" />
+                </div>
+              </div>
+              <input type="range" id="subStreamSlider" min="0.1" max="2.0" step="0.1" value="0.5" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-semibold">
+                <span>0.1</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0 Mbps</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-800">תקורת רשת ופרוטוקולים (Overhead)</span>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="overheadInput" min="0" max="50" value="12"
+                    class="w-16 text-center rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-extrabold text-indigo-700 outline-none" />
+                  <span class="text-xs font-bold text-slate-500">%</span>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="ovh12Btn" onclick="setOverhead(12)" class="flex-1 py-1.5 rounded-lg border text-xs font-bold transition">12% רגיל (LAN/WAN)</button>
+                <button type="button" id="ovh20Btn" onclick="setOverhead(20)" class="flex-1 py-1.5 rounded-lg border text-xs font-bold transition">20% VPN / IPsec</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Retention Days & Recording Hours -->
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="daysInput" class="text-xs font-extrabold text-slate-800">ימי שמירת הקלטה (Retention)</label>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="daysInput" min="1" max="365" value="30"
+                    class="w-20 text-center rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm font-extrabold text-emerald-700 outline-none" />
+                  <span class="text-xs font-bold text-slate-500">ימים</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-4 gap-2">
+                <button type="button" onclick="setDays(14)" class="day-btn py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:border-indigo-400 transition" data-days="14">14 ימים</button>
+                <button type="button" onclick="setDays(30)" class="day-btn py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:border-indigo-400 transition" data-days="30">30 ימים</button>
+                <button type="button" onclick="setDays(60)" class="day-btn py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:border-indigo-400 transition" data-days="60">60 ימים</button>
+                <button type="button" onclick="setDays(90)" class="day-btn py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:border-indigo-400 transition" data-days="90">90 ימים</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <label for="recHoursInput" class="text-xs font-extrabold text-slate-800">שעות הקלטה ביום</label>
+                  <span id="recHoursBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">24 שעות (24/7)</span>
+                </div>
+                <input type="number" id="recHoursInput" min="1" max="24" value="24"
+                  class="w-16 text-center rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-extrabold text-emerald-700 outline-none" />
+              </div>
+              <input type="range" id="recHoursSlider" min="1" max="24" value="24" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-semibold">
+                <span>1</span><span>6</span><span>12 (תנועה)</span><span>18</span><span>24 (רציף)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: כיול מקדמים מותאם אישית (Custom Engineering Calibration)
+    ====================================================================== -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
+      <button type="button" onclick="toggleCalibrationPanel()" class="w-full px-6 py-5 bg-slate-50 hover:bg-slate-100/80 transition flex flex-wrap items-center justify-between gap-3 text-right">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-amber-500 text-white font-extrabold flex items-center justify-center text-base">⚙</span>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-lg font-extrabold text-slate-900">כיול מקדמים מותאם אישית (Custom Calibration)</h2>
+              <span id="calibStatusBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300">מותאם אישית</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500">כוונון עדין של BPP, חזקת FPS ומקדמי קודק/סצנה/לילה — נשמר אוטומטית בדפדפן</p>
+          </div>
+        </div>
+        <svg id="calibChevron" class="w-6 h-6 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="calibrationPanel" class="hidden p-6 sm:p-8 border-t border-slate-200 space-y-6">
+        <!-- Profile Presets & Reset -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="applyCalibrationProfile('balanced')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 hover:border-indigo-400 text-xs font-bold text-slate-800 transition">תקן הנדסי מאוזן (ברירת מחדל)</button>
+            <button type="button" onclick="applyCalibrationProfile('conservative')" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition">שמרני למכרז (+15%)</button>
+            <button type="button" onclick="applyCalibrationProfile('aggressive')" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 transition">דחיסה אגרסיבית (Zipstream/Axis)</button>
+          </div>
+          <button type="button" onclick="applyCalibrationProfile('balanced')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">איפוס לברירת מחדל</button>
+        </div>
+
+        <!-- Sliders Grid (Populated via JS for cleanliness) -->
+        <div id="calibrationControlsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: תוצאות, פירוט נוסחה חי, מטריצת מצבים וגרף Chart.js
+    ====================================================================== -->
+    <section class="space-y-6 print-break-inside">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-base">3</span>
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">תוצאות הנדסיות, מטריצת מצבים וגרף השוואתי</h2>
+            <p id="resultsSubtitle" class="text-xs sm:text-sm text-slate-500 font-medium"></p>
+          </div>
+        </div>
+        <button type="button" onclick="addToProject()" class="no-print px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>הוסף מצלמה לסל הפרויקט</span>
+        </button>
+      </div>
+
+      <!-- Clamping Badge Banner -->
+      <div id="clampingWarning" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm font-bold text-amber-900 flex items-center gap-2.5">
+        <span class="text-lg">⚠️</span>
+        <span id="clampingWarningText"></span>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: 24h Avg -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-extrabold text-slate-500">ממוצע 24 שעות (סה״כ <span class="qty-label">1</span> יח׳)</p>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="kpiAvgTotal" class="text-3xl font-black text-indigo-700">0.00</span>
+              <span class="text-sm font-bold text-slate-500">Mbps</span>
+            </div>
+            <div class="mt-2 text-xs text-slate-600 flex justify-between">
+              <span>☀ יום: <strong id="kpiDaySingle">0.00</strong></span>
+              <span>☾ לילה: <strong id="kpiNightSingle">0.00</strong></span>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs flex justify-between text-slate-600">
+            <span>למצלמה בודדת:</span>
+            <strong id="kpiAvgSingle" class="text-slate-900">0.00 Mbps</strong>
+          </div>
+        </div>
+
+        <!-- KPI 2: Network Peak & Uplink -->
+        <div class="bg-white rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50/40 to-white p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-extrabold text-amber-800">שיא רשת + תקורה (Peak)</p>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="kpiPeakTotal" class="text-3xl font-black text-amber-600">0.00</span>
+              <span class="text-sm font-bold text-slate-500">Mbps</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">למצלמה: <strong id="kpiPeakSingle">0.00 Mbps</strong></p>
+          </div>
+          <div class="mt-3 pt-3 border-t border-amber-100 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-slate-600">Uplink מומלץ (70%):</span>
+              <strong id="kpiUplink" class="text-amber-800">0.00 Mbps</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">פורט מומלץ:</span>
+              <strong id="kpiPortRec" class="text-slate-900">100M</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 3: Daily Storage -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-extrabold text-slate-500">אחסון יומי (GB / יום)</p>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="kpiStorageDayTotal" class="text-3xl font-black text-slate-900">0.0</span>
+              <span class="text-sm font-bold text-slate-500">GB</span>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs flex justify-between text-slate-600">
+            <span>למצלמה בודדת:</span>
+            <strong id="kpiStorageDaySingle" class="text-slate-900">0.0 GB</strong>
+          </div>
+        </div>
+
+        <!-- KPI 4: Total Period Storage -->
+        <div class="bg-white rounded-2xl border border-emerald-200 bg-gradient-to-b from-emerald-50/40 to-white p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-extrabold text-emerald-800">אחסון כולל ל-<span id="kpiDaysLabel">30</span> ימים</p>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="kpiStoragePeriodTotal" class="text-3xl font-black text-emerald-700">0.00</span>
+              <span class="text-sm font-bold text-slate-500">TB</span>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-emerald-100 text-xs flex justify-between text-slate-600">
+            <span>למצלמה בודדת:</span>
+            <strong id="kpiStoragePeriodSingle" class="text-emerald-900">0.00 TB</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Formula Breakdown -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleElement('formulaBox')" class="w-full px-6 py-4 flex items-center justify-between text-right hover:bg-slate-50 transition">
+          <span class="font-extrabold text-slate-900 text-sm sm:text-base">פירוט הנוסחה ההנדסית והצבת המקדמים החיים (שקיפות חישוב)</span>
+          <span class="text-xs font-bold text-indigo-600">הצג / הסתר</span>
+        </button>
+        <div id="formulaBox" class="px-6 pb-5 pt-2 border-t border-slate-100 bg-slate-50 space-y-2 text-xs sm:text-sm font-mono text-slate-700" dir="ltr"></div>
+      </div>
+
+      <!-- 4-Scene Matrix Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+          <h3 class="text-base font-extrabold text-slate-900">מטריצת 4 רמות סצנה (למצלמה בודדת)</h3>
+          <p class="text-xs text-slate-500">לחיצה על שורה תעביר את המחשבון לסצנה זו</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right">
+            <thead class="bg-slate-100/80 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4 font-extrabold">רמת סצנה</th>
+                <th class="py-3 px-4 font-extrabold">יום (Mbps)</th>
+                <th class="py-3 px-4 font-extrabold">לילה (Mbps)</th>
+                <th class="py-3 px-4 font-extrabold">ממוצע 24ש׳ (Mbps)</th>
+                <th class="py-3 px-4 font-extrabold">שיא רשת (Mbps)</th>
+                <th class="py-3 px-4 font-extrabold">GB / יום</th>
+                <th class="py-3 px-4 font-extrabold">TB לתקופה (<span class="days-matrix-label">30</span> ימים)</th>
+              </tr>
+            </thead>
+            <tbody id="scenarioMatrixBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Chart.js Grouped Bar Chart -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">גרף השוואתי: יום מול לילה מול שיא רשת לפי רמת סצנה (Mbps למצלמה)</h3>
+        </div>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="sceneComparisonChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 5: סל פרויקט (Multi-Camera Project BOM & Export)
+    ====================================================================== -->
+    <section id="projectSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-break-inside">
+      <div class="px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-base">4</span>
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">סל פרויקט (BOM — ריכוז מספר דגמי מצלמות)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">נשמר אוטומטית בדפדפן • ניתן לערוך כמויות בכל שורה ולייצא לאקסל/PDF</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" onclick="exportProjectCSV()" class="px-4 py-2 text-xs sm:text-sm font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
+            ייצוא ל-CSV (אקסל)
+          </button>
+          <button type="button" onclick="window.print()" class="px-4 py-2 text-xs sm:text-sm font-extrabold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition">
+            הדפסה / PDF
+          </button>
+          <button type="button" onclick="clearProject()" class="px-3.5 py-2 text-xs sm:text-sm font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition">
+            נקה סל
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-right">
+          <thead class="bg-slate-100/70 text-slate-600 text-xs uppercase border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4 font-extrabold">דגם המצלמה</th>
+              <th class="py-3 px-4 font-extrabold">הגדרות</th>
+              <th class="py-3 px-4 font-extrabold">כמות</th>
+              <th class="py-3 px-4 font-extrabold">ממוצע (Mbps)</th>
+              <th class="py-3 px-4 font-extrabold">שיא רשת (Mbps)</th>
+              <th class="py-3 px-4 font-extrabold">GB / יום</th>
+              <th class="py-3 px-4 font-extrabold">אחסון (TB)</th>
+              <th class="py-3 px-4 font-extrabold no-print">הסר</th>
+            </tr>
+          </thead>
+          <tbody id="projectTableBody" class="divide-y divide-slate-100"></tbody>
+          <tfoot id="projectTableFoot" class="hidden bg-indigo-50/80 border-t-2 border-indigo-200 font-extrabold text-slate-900">
+            <tr>
+              <td colspan="2" class="py-3.5 px-4">סה״כ לפרויקט</td>
+              <td id="projTotalQty" class="py-3.5 px-4">0</td>
+              <td id="projTotalAvg" class="py-3.5 px-4 text-indigo-700">0.00</td>
+              <td id="projTotalPeak" class="py-3.5 px-4 text-amber-700">0.00</td>
+              <td id="projTotalGBDay" class="py-3.5 px-4 text-slate-800">0.0</td>
+              <td id="projTotalTB" class="py-3.5 px-4 text-emerald-700">0.00 TB</td>
+              <td class="no-print"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div id="projectUplinkBar" class="hidden px-6 py-4 bg-[#0f172a] text-white flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <span>Uplink / קיבולת קו מומלצת לכל הפרויקט (לפי כלל 70% ניצולת):</span>
+        <div class="flex items-center gap-3">
+          <strong id="projUplinkVal" class="text-amber-300 text-base">0.00 Mbps</strong>
+          <span id="projPortBadge" class="px-3 py-1 rounded-full bg-indigo-600 font-extrabold text-xs">1 Gbps</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 6: מחשבון RAID ומערך דיסקים (RAID & Disk Storage Calculator)
+    ====================================================================== -->
+    <section id="raidSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-break-inside">
+      <div class="px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-base">5</span>
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">מחשבון RAID ומערך דיסקים (NVR / Storage Server)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">חישוב מספר כוננים, יתירות, המרת TB ל-TiB, תקורת מערכת קבצים והשוואת כל רמות ה-RAID</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3.5 py-1.5 rounded-full">
+          <span>נפח נדרש לחישוב:</span>
+          <span id="raidRequiredBadge" class="text-sm">0.00 TB</span>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-8">
+        <!-- Source Selector -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="raidSourceCards">
+          <button type="button" onclick="selectRaidSource('current')" data-rsrc="current" class="card-selectable p-3.5 rounded-xl border border-slate-200 bg-white text-right">
+            <div class="font-extrabold text-sm text-slate-900">לפי המצלמה הנוכחית</div>
+            <div id="raidSrcCurrentVal" class="text-xs text-slate-500 mt-0.5">0.00 TB</div>
+          </button>
+          <button type="button" onclick="selectRaidSource('project')" data-rsrc="project" class="card-selectable p-3.5 rounded-xl border border-slate-200 bg-white text-right">
+            <div class="font-extrabold text-sm text-slate-900">לפי כל סל הפרויקט</div>
+            <div id="raidSrcProjectVal" class="text-xs text-slate-500 mt-0.5">0.00 TB</div>
+          </button>
+          <div onclick="selectRaidSource('manual')" data-rsrc="manual" class="card-selectable p-3.5 rounded-xl border border-slate-200 bg-white text-right cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-sm text-slate-900">הזנת נפח ידנית (TB)</span>
+              <input type="number" id="raidManualTB" min="0.5" max="10000" step="0.5" value="24"
+                onclick="event.stopPropagation(); selectRaidSource('manual');"
+                class="w-20 text-center rounded-lg border border-slate-300 px-2 py-1 text-xs font-extrabold text-indigo-700 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- RAID Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Drive Capacity -->
+          <div>
+            <label for="raidDriveTB" class="block text-xs font-extrabold text-slate-700 mb-2">נפח כונן בודד (TB)</label>
+            <select id="raidDriveTB" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none focus:border-indigo-500">
+              <option value="4">4 TB</option>
+              <option value="6">6 TB</option>
+              <option value="8" selected>8 TB</option>
+              <option value="10">10 TB</option>
+              <option value="12">12 TB</option>
+              <option value="14">14 TB</option>
+              <option value="16">16 TB</option>
+              <option value="18">18 TB</option>
+              <option value="20">20 TB</option>
+              <option value="22">22 TB</option>
+              <option value="24">24 TB</option>
+            </select>
+          </div>
+
+          <!-- RAID Level -->
+          <div>
+            <label for="raidLevel" class="block text-xs font-extrabold text-slate-700 mb-2">רמת RAID</label>
+            <select id="raidLevel" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none focus:border-indigo-500">
+              <option value="JBOD">JBOD / RAID 0 (ללא יתירות)</option>
+              <option value="RAID1">RAID 1 (שיקוף Mirror)</option>
+              <option value="RAID5" selected>RAID 5 (יתירות כונן 1)</option>
+              <option value="RAID6">RAID 6 (יתירות 2 כוננים)</option>
+              <option value="RAID10">RAID 10 (Stripe + Mirror)</option>
+            </select>
+          </div>
+
+          <!-- Hot Spares -->
+          <div>
+            <label for="raidHotSpare" class="block text-xs font-extrabold text-slate-700 mb-2">כונני גיבוי חם (Hot Spare)</label>
+            <select id="raidHotSpare" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none focus:border-indigo-500">
+              <option value="0" selected>0 כוננים</option>
+              <option value="1">1 כונן Hot Spare</option>
+              <option value="2">2 כונני Hot Spare</option>
+            </select>
+          </div>
+
+          <!-- TiB Conversion Toggle -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col justify-center">
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-extrabold text-slate-800">
+              <input type="checkbox" id="raidTiBToggle" checked class="w-4 h-4 rounded text-indigo-600" />
+              <span>המרת TB ל-TiB (×0.9095)</span>
+            </label>
+            <p class="text-[11px] text-slate-500 mt-1">משקף את הנפח האמיתי שמערכת ההפעלה רואה</p>
+          </div>
+        </div>
+
+        <!-- Filesystem Overhead Slider -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label for="raidFsOverheadInput" class="text-xs font-extrabold text-slate-800">תקורת מערכת קבצים / מערכת הפעלה (FS/OS Reserve)</label>
+              <span id="raidFsBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">5%</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <input type="number" id="raidFsOverheadInput" min="0" max="15" value="5"
+                class="w-16 text-center rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-extrabold text-indigo-700 outline-none" />
+              <span class="text-xs text-slate-500">%</span>
+            </div>
+          </div>
+          <input type="range" id="raidFsOverheadSlider" min="0" max="15" value="5" class="w-full" />
+          <div class="flex justify-between text-[11px] text-slate-500 font-semibold">
+            <span>0%</span><span>5% (מומלץ)</span><span>10%</span><span>15%</span>
+          </div>
+        </div>
+
+        <!-- Engineering Warning Banner (RAID 5 >= 8TB or JBOD) -->
+        <div id="raidWarningBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm font-bold text-amber-900 flex items-start gap-3">
+          <span class="text-xl leading-none">⚠️</span>
+          <div id="raidWarningText"></div>
+        </div>
+
+        <!-- RAID KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4">
+            <p class="text-xs font-extrabold text-indigo-800">סה״כ כוננים נדרשים (Bays)</p>
+            <div class="mt-1.5 text-3xl font-black text-indigo-700" id="raidKpiTotalDrives">0</div>
+            <p id="raidKpiBreakdown" class="text-xs font-semibold text-slate-600 mt-1.5"></p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4">
+            <p class="text-xs font-extrabold text-slate-500">נפח גולמי כולל (Raw)</p>
+            <div class="mt-1.5 text-3xl font-black text-slate-900"><span id="raidKpiRaw">0</span> <span class="text-sm font-bold text-slate-500">TB</span></div>
+            <p id="raidKpiEffDrive" class="text-xs text-slate-500 mt-1.5"></p>
+          </div>
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+            <p class="text-xs font-extrabold text-emerald-800">נפח שמיש נטו (Usable)</p>
+            <div class="mt-1.5 text-3xl font-black text-emerald-700"><span id="raidKpiUsable">0.00</span> <span class="text-sm font-bold text-slate-500">TB</span></div>
+            <p id="raidKpiReserve" class="text-xs font-semibold text-emerald-800 mt-1.5"></p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4">
+            <p class="text-xs font-extrabold text-slate-500">שרידות לתקלות (Fault Tolerance)</p>
+            <div class="mt-1.5 text-lg font-black text-slate-900" id="raidKpiFault">—</div>
+            <p id="raidKpiEfficiency" class="text-xs text-slate-500 mt-1.5"></p>
+          </div>
+        </div>
+
+        <!-- Visual Drive Bay Diagram -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-900 p-5 text-white space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold">תרשים מפרצי כוננים (Visual Drive Bay Diagram)</h3>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500 inline-block"></span>מידע (Data)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span>יתירות / שיקוף (Parity/Mirror)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>גיבוי חם (Hot Spare)</span>
+            </div>
+          </div>
+          <div id="driveBayDiagram" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Side-by-Side RAID Comparison Table -->
+        <div class="rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+            <h3 class="text-sm font-extrabold text-slate-900">טבלת השוואת רמות RAID לאותו נפח נדרש ונפח כונן</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-100/80 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4 font-extrabold">רמת RAID</th>
+                  <th class="py-3 px-4 font-extrabold">סה״כ מפרצים (Bays)</th>
+                  <th class="py-3 px-4 font-extrabold">נפח גולמי (Raw TB)</th>
+                  <th class="py-3 px-4 font-extrabold">נפח שמיש (Usable TB)</th>
+                  <th class="py-3 px-4 font-extrabold">יעילות נפח (%)</th>
+                  <th class="py-3 px-4 font-extrabold">שרידות לתקלות</th>
+                </tr>
+              </thead>
+              <tbody id="raidCompareBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Credit -->
+    <footer class="pt-6 pb-10 text-center border-t border-slate-300/70">
+      <p class="text-sm font-bold text-slate-600">נוצר על ידי בר פרץ</p>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIG & DEFAULT CALIBRATION
+    // =========================================================================
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const DEFAULT_CALIBRATION = {
+      baseBpp: 0.065,
+      fpsExp: 0.65,
+      kCodec: { 'H.264': 1.00, 'H.265': 0.65, 'AV1': 0.55, 'MJPEG': 4.00 },
+      kSmart: { low: 0.50, medium: 0.70, high: 0.85, extreme: 0.90 },
+      kScene: { low: 0.65, medium: 1.00, high: 1.50, extreme: 2.00 },
+      kNight: { premium: 1.20, standard: 1.45, basic: 1.75 },
+      kGop: { '1s': 1.00, '2s': 0.85, '4s': 0.75 },
+      kPeak: 1.60
+    };
+
+    const CALIBRATION_PROFILES = {
+      balanced: JSON.parse(JSON.stringify(DEFAULT_CALIBRATION)),
+      conservative: {
+        baseBpp: 0.075,
+        fpsExp: 0.70,
+        kCodec: { 'H.264': 1.00, 'H.265': 0.72, 'AV1': 0.62, 'MJPEG': 4.50 },
+        kSmart: { low: 0.60, medium: 0.80, high: 0.92, extreme: 0.95 },
+        kScene: { low: 0.75, medium: 1.10, high: 1.65, extreme: 2.20 },
+        kNight: { premium: 1.25, standard: 1.55, basic: 1.90 },
+        kGop: { '1s': 1.00, '2s': 0.90, '4s': 0.80 },
+        kPeak: 1.80
+      },
+      aggressive: {
+        baseBpp: 0.055,
+        fpsExp: 0.60,
+        kCodec: { 'H.264': 1.00, 'H.265': 0.58, 'AV1': 0.48, 'MJPEG': 3.50 },
+        kSmart: { low: 0.40, medium: 0.60, high: 0.78, extreme: 0.85 },
+        kScene: { low: 0.60, medium: 0.95, high: 1.40, extreme: 1.85 },
+        kNight: { premium: 1.15, standard: 1.35, basic: 1.65 },
+        kGop: { '1s': 1.00, '2s': 0.82, '4s': 0.70 },
+        kPeak: 1.45
+      }
+    };
+
+    const SAMPLE_PRESETS = [
+      {
+        label: 'Axis P3267-LVE 5MP',
+        modelName: 'Axis P3267-LVE 5MP',
+        width: 2592, height: 1944, fps: 25, codec: 'H.265',
+        smartCompression: true, smartCompressionName: 'Axis Zipstream',
+        sensorClass: 'standard', minBitrateKbps: 32, maxBitrateMbps: 16, scene: 'medium'
+      },
+      {
+        label: 'Hikvision 4MP ColorVu',
+        modelName: 'Hikvision 4MP ColorVu (1/1.8")',
+        width: 2560, height: 1440, fps: 25, codec: 'H.265',
+        smartCompression: true, smartCompressionName: 'H.265+',
+        sensorClass: 'premium', minBitrateKbps: 32, maxBitrateMbps: 16, scene: 'medium'
+      },
+      {
+        label: 'Hanwha 8MP 4K',
+        modelName: 'Hanwha Wisenet 8MP 4K',
+        width: 3840, height: 2160, fps: 25, codec: 'H.265',
+        smartCompression: true, smartCompressionName: 'WiseStream III',
+        sensorClass: 'premium', minBitrateKbps: 64, maxBitrateMbps: 20, scene: 'high'
+      }
+    ];
+
+    const SCENE_META = [
+      { key: 'low', label: 'נמוכה (מסדרון/מחסן)' },
+      { key: 'medium', label: 'בינונית (רחוב/לובי/פארק)' },
+      { key: 'high', label: 'גבוהה (כביש ראשי/כיכר)' },
+      { key: 'extreme', label: 'קיצונית (צפיפות ותנועה גבוהה)' }
+    ];
+
+    let calib = loadCalibration();
+    let projectItems = loadProjectItems();
+    let selectedFile = null;
+    let currentUploadTab = 'file';
+    let sceneChart = null;
+
+    const state = {
+      cameraName: 'Hikvision 4MP ColorVu (1/1.8")',
+      quantity: 1,
+      width: 2560,
+      height: 1440,
+      fps: 25,
+      codec: 'H.265',
+      smartCompression: true,
+      smartCompressionName: 'Zipstream / WiseStream / H.265+',
+      scene: 'medium',
+      sensorClass: 'premium',
+      dayHours: 12,
+      gop: '1s',
+      bitrateMode: 'VBR',
+      cbrCapMbps: 4.0,
+      minBitrateKbps: 32,
+      maxBitrateMbps: 16,
+      includeSub: true,
+      subStreamMbps: 0.5,
+      overheadPct: 12,
+      retentionDays: 30,
+      recordingHoursPerDay: 24,
+      // RAID state
+      raidSource: 'current', // current | project | manual
+      raidManualTB: 24,
+      raidDriveTB: 8,
+      raidLevel: 'RAID5',
+      raidHotSpare: 0,
+      raidApplyTiB: true,
+      raidFsOverhead: 5
+    };
+
+    // =========================================================================
+    // STORAGE HELPERS
+    // =========================================================================
+    function loadCalibration() {
+      try {
+        const saved = localStorage.getItem('cctv_custom_calibration_v1');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CALIBRATION));
+    }
+
+    function saveCalibration() {
+      try {
+        localStorage.setItem('cctv_custom_calibration_v1', JSON.stringify(calib));
+      } catch (e) {}
+    }
+
+    function isCalibrationCustom() {
+      return JSON.stringify(calib) !== JSON.stringify(DEFAULT_CALIBRATION);
+    }
+
+    function loadProjectItems() {
+      try {
+        const saved = localStorage.getItem('cctv_project_bom_v1');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return [];
+    }
+
+    function saveProjectItems() {
+      try {
+        localStorage.setItem('cctv_project_bom_v1', JSON.stringify(projectItems));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // UI UTILITIES
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-opacity duration-300 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${message}</span><button type="button" onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100 font-black">✕</button>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 4500);
+    }
+
+    function scrollToId(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleElement(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function toggleCalibrationPanel() {
+      document.getElementById('calibrationPanel').classList.toggle('hidden');
+      document.getElementById('calibChevron').classList.toggle('rotate-180');
+    }
+
+    function recommendPort(uplinkMbps) {
+      if (uplinkMbps <= 100) return '100 Mbps';
+      if (uplinkMbps <= 1000) return '1 Gbps';
+      if (uplinkMbps <= 2500) return '2.5 Gbps';
+      if (uplinkMbps <= 10000) return '10 Gbps';
+      return '25G / 40G+';
+    }
+
+    // =========================================================================
+    // CORE ENGINEERING CALCULATION (BPP MODEL)
+    // =========================================================================
+    function computeCameraMetrics(sceneKey) {
+      const W = Math.max(320, Number(state.width) || 1920);
+      const H = Math.max(240, Number(state.height) || 1080);
+      const FPS = Math.max(1, Number(state.fps) || 25);
+
+      const base = (W * H * 25 * calib.baseBpp) / 1e6;
+      const fpsFactor = Math.pow(FPS / 25, calib.fpsExp);
+      const kCodec = calib.kCodec[state.codec] ?? 1.0;
+      const kSmart = state.smartCompression ? (calib.kSmart[sceneKey] ?? 0.70) : 1.00;
+      const kScene = calib.kScene[sceneKey] ?? 1.00;
+      const kGop = calib.kGop[state.gop] ?? 1.00;
+      const kNight = calib.kNight[state.sensorClass] ?? 1.45;
+
+      let dayRaw = base * fpsFactor * kCodec * kSmart * kScene * kGop;
+      let nightRaw = dayRaw * kNight;
+
+      // Clamping & CBR Cap
+      const minMbps = Math.max(0, (Number(state.minBitrateKbps) || 0) / 1000);
+      let maxMbps = Number(state.maxBitrateMbps) > 0 ? Number(state.maxBitrateMbps) : Infinity;
+      let capSource = `מגבלת דאטאשיט (${maxMbps} Mbps)`;
+
+      if (state.bitrateMode === 'CBR' && state.cbrCapMbps > 0 && state.cbrCapMbps < maxMbps) {
+        maxMbps = state.cbrCapMbps;
+        capSource = `תקרת CBR/MBR (${state.cbrCapMbps} Mbps)`;
+      }
+
+      let clamped = false;
+      let clampReason = '';
+
+      let bitrateDay = dayRaw;
+      let bitrateNight = nightRaw;
+
+      if (bitrateDay < minMbps) { bitrateDay = minMbps; clamped = true; clampReason = `גבול תחתון (${state.minBitrateKbps} Kbps)`; }
+      if (bitrateNight < minMbps) { bitrateNight = minMbps; clamped = true; clampReason = `גבול תחתון (${state.minBitrateKbps} Kbps)`; }
+      if (bitrateDay > maxMbps) { bitrateDay = maxMbps; clamped = true; clampReason = capSource; }
+      if (bitrateNight > maxMbps) { bitrateNight = maxMbps; clamped = true; clampReason = capSource; }
+
+      const bitrate24h = (bitrateDay * state.dayHours + bitrateNight * (24 - state.dayHours)) / 24;
+      const effectiveDailyAvg = bitrate24h * (state.recordingHoursPerDay / 24);
+      const storageGBDay = effectiveDailyAvg * 10.8;
+      const storageTBPeriod = (storageGBDay * state.retentionDays) / 1000;
+
+      const subMbps = state.includeSub ? (Number(state.subStreamMbps) || 0) : 0;
+      const networkPeakSingle = (bitrateNight * calib.kPeak + subMbps) * (1 + state.overheadPct / 100);
+      const networkPeakTotal = networkPeakSingle * state.quantity;
+      const recommendedLinkTotal = networkPeakTotal / 0.70;
+
+      return {
+        base, fpsFactor, kCodec, kSmart, kScene, kGop, kNight,
+        bitrateDay, bitrateNight, bitrate24h, effectiveDailyAvg,
+        clamped, clampReason,
+        storageGBDay, storageTBPeriod,
+        networkPeakSingle, networkPeakTotal, recommendedLinkTotal
+      };
+    }
+
+    // =========================================================================
+    // RAID CALCULATION ENGINE
+    // =========================================================================
+    function getRequiredRaidTB() {
+      const curRes = computeCameraMetrics(state.scene);
+      const currentTotalTB = curRes.storageTBPeriod * state.quantity;
+      const projectTotalTB = projectItems.reduce((sum, it) => sum + it.storageTBPerCam * it.quantity, 0);
+
+      document.getElementById('raidSrcCurrentVal').textContent = `${currentTotalTB.toFixed(2)} TB`;
+      document.getElementById('raidSrcProjectVal').textContent = `${projectTotalTB.toFixed(2)} TB`;
+
+      if (state.raidSource === 'current') return Math.max(0.1, currentTotalTB);
+      if (state.raidSource === 'project') return Math.max(0.1, projectTotalTB);
+      return Math.max(0.1, Number(state.raidManualTB) || 1);
+    }
+
+    function calcRaidForLevel(level, reqTB, driveTB, hotSpares, applyTiB, fsOverhead) {
+      const tibFactor = applyTiB ? 0.90949 : 1.0;
+      const effDriveTB = driveTB * tibFactor * (1 - fsOverhead / 100);
+      const minDataDrives = Math.max(1, Math.ceil(reqTB / effDriveTB));
+
+      let dataDrives = minDataDrives;
+      let parityDrives = 0;
+      let faultText = '0 כוננים (ללא יתירות)';
+
+      if (level === 'JBOD') {
+        dataDrives = Math.max(1, minDataDrives);
+        parityDrives = 0;
+        faultText = '0 כוננים (אובדן מידע בתקלה)';
+      } else if (level === 'RAID1') {
+        dataDrives = Math.max(1, minDataDrives);
+        parityDrives = dataDrives; // Mirror pairs
+        faultText = dataDrives === 1 ? 'כונן 1' : `כונן 1 בכל זוג (עד ${dataDrives})`;
+      } else if (level === 'RAID5') {
+        dataDrives = Math.max(2, minDataDrives); // Min 3 total drives
+        parityDrives = 1;
+        faultText = 'כונן 1';
+      } else if (level === 'RAID6') {
+        dataDrives = Math.max(2, minDataDrives); // Min 4 total drives
+        parityDrives = 2;
+        faultText = '2 כוננים במקביל';
+      } else if (level === 'RAID10') {
+        dataDrives = Math.max(2, minDataDrives); // Min 4 total drives, even total
+        parityDrives = dataDrives;
+        faultText = `כונן 1 בכל זוג מראה (עד ${dataDrives})`;
+      }
+
+      const arrayDrives = dataDrives + parityDrives;
+      const totalDrives = arrayDrives + hotSpares;
+      const rawTB = totalDrives * driveTB;
+      const usableTB = dataDrives * effDriveTB;
+      const efficiencyPct = (usableTB / rawTB) * 100;
+      const reservePct = Math.max(0, ((usableTB - reqTB) / usableTB) * 100);
+
+      return {
+        level, dataDrives, parityDrives, hotSpares, totalDrives,
+        effDriveTB, rawTB, usableTB, efficiencyPct, reservePct, faultText
+      };
+    }
+
+    function updateRaidUI() {
+      const reqTB = getRequiredRaidTB();
+      document.getElementById('raidRequiredBadge').textContent = `${reqTB.toFixed(2)} TB`;
+
+      // Highlight source cards
+      document.querySelectorAll('#raidSourceCards [data-rsrc]').forEach(el => {
+        el.classList.toggle('card-selected', el.dataset.rsrc === state.raidSource);
+      });
+
+      const r = calcRaidForLevel(
+        state.raidLevel, reqTB, state.raidDriveTB,
+        state.raidHotSpare, state.raidApplyTiB, state.raidFsOverhead
+      );
+
+      document.getElementById('raidFsBadge').textContent = `${state.raidFsOverhead}%`;
+      document.getElementById('raidKpiTotalDrives').textContent = r.totalDrives;
+      document.getElementById('raidKpiBreakdown').textContent =
+        `${r.dataDrives} מידע + ${r.parityDrives} יתירות${r.hotSpares > 0 ? ` + ${r.hotSpares} Hot Spare` : ''}`;
+      document.getElementById('raidKpiRaw').textContent = r.rawTB.toFixed(0);
+      document.getElementById('raidKpiEffDrive').textContent = `שמיש לכונן בודד: ${r.effDriveTB.toFixed(2)} TB`;
+      document.getElementById('raidKpiUsable').textContent = r.usableTB.toFixed(2);
+      document.getElementById('raidKpiReserve').textContent = `רזרבה פנויה: ${r.reservePct.toFixed(1)}%`;
+      document.getElementById('raidKpiFault').textContent = r.faultText;
+      document.getElementById('raidKpiEfficiency').textContent = `יעילות נפח כוללת: ${r.efficiencyPct.toFixed(1)}%`;
+
+      // Engineering Warning Banner
+      const warnBox = document.getElementById('raidWarningBanner');
+      const warnText = document.getElementById('raidWarningText');
+      if (state.raidLevel === 'RAID5' && state.raidDriveTB >= 8) {
+        warnBox.classList.remove('hidden');
+        warnText.innerHTML = `<strong>אזהרה הנדסית (סיכון URE בשחזור):</strong> נבחר RAID 5 עם כונני ${state.raidDriveTB}TB. בכוננים בנפח 8TB ומעלה, זמן השחזור (Rebuild) ארוך וקיים סיכון ממשי לשגיאת קריאה בלתי ניתנת לשחזור (URE) בכונן שני. <strong>מומלץ לעבור ל-RAID 6</strong>.`;
+      } else if (state.raidLevel === 'JBOD') {
+        warnBox.classList.remove('hidden');
+        warnText.innerHTML = `<strong>אזהרת שרידות:</strong> JBOD / RAID 0 אינו מספק יתירות כלל. תקלה בכונן בודד תגרום לאובדן הקלטות.`;
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      // Visual Drive Bay Diagram (cap visual slots at 48 with overflow indicator)
+      const bayContainer = document.getElementById('driveBayDiagram');
+      const maxVisual = 48;
+      const slots = [];
+      for (let i = 0; i < r.dataDrives; i++) slots.push({ type: 'Data', color: 'bg-indigo-500 border-indigo-400', short: 'D' });
+      for (let i = 0; i < r.parityDrives; i++) slots.push({ type: 'Parity', color: 'bg-amber-500 border-amber-400', short: 'P' });
+      for (let i = 0; i < r.hotSpares; i++) slots.push({ type: 'Spare', color: 'bg-emerald-500 border-emerald-400', short: 'HS' });
+
+      const visibleSlots = slots.slice(0, maxVisual);
+      bayContainer.innerHTML = visibleSlots.map((s, idx) => `
+        <div class="w-12 h-16 rounded-lg border ${s.color} flex flex-col items-center justify-between p-1.5 shadow-sm" title="Bay ${idx + 1}: ${s.type} (${state.raidDriveTB}TB)">
+          <span class="text-[10px] font-bold opacity-85">#${idx + 1}</span>
+          <span class="text-xs font-black">${s.short}</span>
+          <span class="text-[9px] font-bold opacity-90">${state.raidDriveTB}T</span>
+        </div>
+      `).join('') + (slots.length > maxVisual ? `<div class="px-3 h-16 rounded-lg bg-slate-800 border border-slate-700 flex items-center text-xs font-bold text-slate-300">+${slots.length - maxVisual} כוננים נוספים</div>` : '');
+
+      // Side-by-Side Comparison Table
+      const levels = [
+        { id: 'JBOD', name: 'JBOD / RAID 0' },
+        { id: 'RAID1', name: 'RAID 1 (Mirror)' },
+        { id: 'RAID5', name: 'RAID 5 (Single Parity)' },
+        { id: 'RAID6', name: 'RAID 6 (Dual Parity)' },
+        { id: 'RAID10', name: 'RAID 10 (Stripe+Mirror)' }
+      ];
+      document.getElementById('raidCompareBody').innerHTML = levels.map(lv => {
+        const res = calcRaidForLevel(lv.id, reqTB, state.raidDriveTB, state.raidHotSpare, state.raidApplyTiB, state.raidFsOverhead);
+        const active = lv.id === state.raidLevel;
+        return `
+          <tr onclick="document.getElementById('raidLevel').value='${lv.id}'; state.raidLevel='${lv.id}'; updateRaidUI();"
+              class="cursor-pointer transition ${active ? 'bg-indigo-50 font-extrabold text-indigo-950' : 'hover:bg-slate-50 text-slate-700'}">
+            <td class="py-3 px-4 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full ${active ? 'bg-indigo-600' : 'bg-slate-300'}"></span>
+              <span>${lv.name}</span>
+            </td>
+            <td class="py-3 px-4">${res.totalDrives} כוננים</td>
+            <td class="py-3 px-4">${res.rawTB.toFixed(0)} TB</td>
+            <td class="py-3 px-4 text-emerald-700 font-bold">${res.usableTB.toFixed(2)} TB</td>
+            <td class="py-3 px-4">${res.efficiencyPct.toFixed(1)}%</td>
+            <td class="py-3 px-4 text-xs">${res.faultText}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // MASTER RENDER & CHART.JS UPDATE
+    // =========================================================================
+    function updateAll() {
+      const res = computeCameraMetrics(state.scene);
+
+      // Calibration badges
+      const customActive = isCalibrationCustom();
+      document.getElementById('customCalibActivePill').classList.toggle('hidden', !customActive);
+      document.getElementById('calibStatusBadge').classList.toggle('hidden', !customActive);
+
+      // Update live coefficient badges on cards
+      document.getElementById('badgeCodecH264').textContent = `×${calib.kCodec['H.264'].toFixed(2)}`;
+      document.getElementById('badgeCodecH265').textContent = `×${calib.kCodec['H.265'].toFixed(2)}`;
+      document.getElementById('badgeCodecAV1').textContent = `×${calib.kCodec['AV1'].toFixed(2)}`;
+      document.getElementById('badgeCodecMJPEG').textContent = `×${calib.kCodec['MJPEG'].toFixed(2)}`;
+      document.getElementById('badgeSceneLow').textContent = `×${calib.kScene.low.toFixed(2)}`;
+      document.getElementById('badgeSceneMedium').textContent = `×${calib.kScene.medium.toFixed(2)}`;
+      document.getElementById('badgeSceneHigh').textContent = `×${calib.kScene.high.toFixed(2)}`;
+      document.getElementById('badgeSceneExtreme').textContent = `×${calib.kScene.extreme.toFixed(2)}`;
+      document.getElementById('badgeSensorPremium').textContent = `×${calib.kNight.premium.toFixed(2)}`;
+      document.getElementById('badgeSensorStandard').textContent = `×${calib.kNight.standard.toFixed(2)}`;
+      document.getElementById('badgeSensorBasic').textContent = `×${calib.kNight.basic.toFixed(2)}`;
+      document.getElementById('badgeGop1s').textContent = `×${calib.kGop['1s'].toFixed(2)}`;
+      document.getElementById('badgeGop2s').textContent = `×${calib.kGop['2s'].toFixed(2)}`;
+      document.getElementById('badgeGop4s').textContent = `×${calib.kGop['4s'].toFixed(2)} Dynamic`;
+
+      // Live input badges
+      const mp = ((state.width * state.height) / 1e6).toFixed(2);
+      document.getElementById('mpBadge').textContent = `${mp} MP (${state.width}×${state.height})`;
+      document.getElementById('fpsLiveBadge').textContent = `${state.fps} FPS`;
+      document.getElementById('fpsFactorBadge').textContent = `מקדם: ×${res.fpsFactor.toFixed(2)}`;
+      document.getElementById('smartFactorBadge').textContent = `×${res.kSmart.toFixed(2)}`;
+      document.getElementById('dayHoursBadge').textContent = `☀ ${state.dayHours} שעות יום / ☾ ${24 - state.dayHours} שעות לילה`;
+      document.getElementById('subStreamBadge').textContent = `${Number(state.subStreamMbps).toFixed(1)} Mbps`;
+      document.getElementById('recHoursBadge').textContent = state.recordingHoursPerDay === 24 ? '24 שעות (24/7)' : `${state.recordingHoursPerDay} שעות/יום`;
+
+      document.querySelectorAll('.qty-label').forEach(el => el.textContent = state.quantity);
+      document.querySelectorAll('.days-matrix-label').forEach(el => el.textContent = state.retentionDays);
+      document.getElementById('kpiDaysLabel').textContent = state.retentionDays;
+      document.getElementById('resultsSubtitle').textContent =
+        `${state.cameraName} • ${state.quantity} יח׳ • ${state.width}×${state.height} • ${state.fps} FPS • ${state.codec}${state.smartCompression ? ' + דחיסה חכמה' : ''}`;
+
+      // Clamping Warning
+      const clampBox = document.getElementById('clampingWarning');
+      if (res.clamped) {
+        clampBox.classList.remove('hidden');
+        document.getElementById('clampingWarningText').textContent =
+          `הערך המחושב הוגבל (Clamped) בהתאם ל-${res.clampReason}.`;
+      } else {
+        clampBox.classList.add('hidden');
+      }
+
+      // KPIs
+      document.getElementById('kpiAvgTotal').textContent = (res.bitrate24h * state.quantity).toFixed(2);
+      document.getElementById('kpiAvgSingle').textContent = `${res.bitrate24h.toFixed(2)} Mbps`;
+      document.getElementById('kpiDaySingle').textContent = `${res.bitrateDay.toFixed(2)} Mbps`;
+      document.getElementById('kpiNightSingle').textContent = `${res.bitrateNight.toFixed(2)} Mbps`;
+
+      document.getElementById('kpiPeakTotal').textContent = res.networkPeakTotal.toFixed(2);
+      document.getElementById('kpiPeakSingle').textContent = `${res.networkPeakSingle.toFixed(2)} Mbps`;
+      document.getElementById('kpiUplink').textContent = `${res.recommendedLinkTotal.toFixed(2)} Mbps`;
+      document.getElementById('kpiPortRec').textContent = recommendPort(res.recommendedLinkTotal);
+
+      document.getElementById('kpiStorageDayTotal').textContent = (res.storageGBDay * state.quantity).toFixed(1);
+      document.getElementById('kpiStorageDaySingle').textContent = `${res.storageGBDay.toFixed(1)} GB`;
+      document.getElementById('kpiStoragePeriodTotal').textContent = (res.storageTBPeriod * state.quantity).toFixed(2);
+      document.getElementById('kpiStoragePeriodSingle').textContent = `${res.storageTBPeriod.toFixed(2)} TB`;
+
+      // Formula Breakdown
+      const sub = state.includeSub ? state.subStreamMbps : 0;
+      document.getElementById('formulaBox').innerHTML = `
+        <div><strong>Bitrate_base</strong> = (${state.width} × ${state.height} × 25 × ${calib.baseBpp}) / 10^6 = <span class="text-indigo-700 font-bold">${res.base.toFixed(3)} Mbps</span></div>
+        <div><strong>Bitrate_day</strong> = ${res.base.toFixed(3)} × (${state.fps}/25)^${calib.fpsExp} [${res.fpsFactor.toFixed(3)}] × ${res.kCodec} (codec) × ${res.kSmart} (smart) × ${res.kScene} (scene) × ${res.kGop} (GOP) = <span class="text-indigo-700 font-bold">${res.bitrateDay.toFixed(2)} Mbps</span></div>
+        <div><strong>Bitrate_night</strong> = ${res.bitrateDay.toFixed(2)} × ${res.kNight} (sensor) = <span class="text-amber-700 font-bold">${res.bitrateNight.toFixed(2)} Mbps</span></div>
+        <div><strong>Bitrate_24h</strong> = (${res.bitrateDay.toFixed(2)}×${state.dayHours} + ${res.bitrateNight.toFixed(2)}×${24 - state.dayHours}) / 24 = <span class="text-indigo-700 font-bold">${res.bitrate24h.toFixed(2)} Mbps</span></div>
+        <div><strong>Storage_GB_day</strong> = ${res.bitrate24h.toFixed(2)} × (${state.recordingHoursPerDay}/24) × 10.8 = <span class="text-emerald-700 font-bold">${res.storageGBDay.toFixed(1)} GB/day</span></div>
+        <div><strong>Network_Peak</strong> = (${res.bitrateNight.toFixed(2)} × ${calib.kPeak} + ${sub}) × ${(1 + state.overheadPct / 100).toFixed(2)} × ${state.quantity} = <span class="text-rose-600 font-bold">${res.networkPeakTotal.toFixed(2)} Mbps</span> (Link 70%: ${res.recommendedLinkTotal.toFixed(2)} Mbps)</div>
+      `;
+
+      // 4-Scene Matrix & Chart Data
+      const dayArr = [], nightArr = [], peakArr = [];
+      document.getElementById('scenarioMatrixBody').innerHTML = SCENE_META.map(sc => {
+        const m = computeCameraMetrics(sc.key);
+        dayArr.push(Number(m.bitrateDay.toFixed(2)));
+        nightArr.push(Number(m.bitrateNight.toFixed(2)));
+        peakArr.push(Number(m.networkPeakSingle.toFixed(2)));
+        const active = sc.key === state.scene;
+        return `
+          <tr onclick="selectScene('${sc.key}')" class="cursor-pointer transition ${active ? 'bg-indigo-50 font-extrabold text-indigo-950' : 'hover:bg-slate-50 text-slate-700'}">
+            <td class="py-3 px-4 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full ${active ? 'bg-indigo-600' : 'bg-slate-300'}"></span>
+              <span>${sc.label}</span>
+            </td>
+            <td class="py-3 px-4">${m.bitrateDay.toFixed(2)}</td>
+            <td class="py-3 px-4">${m.bitrateNight.toFixed(2)}</td>
+            <td class="py-3 px-4 text-indigo-700 font-bold">${m.bitrate24h.toFixed(2)}</td>
+            <td class="py-3 px-4 text-amber-700 font-bold">${m.networkPeakSingle.toFixed(2)}</td>
+            <td class="py-3 px-4">${m.storageGBDay.toFixed(1)}</td>
+            <td class="py-3 px-4 text-emerald-700 font-bold">${m.storageTBPeriod.toFixed(2)} TB</td>
+          </tr>
+        `;
+      }).join('');
+
+      updateSceneChart(dayArr, nightArr, peakArr);
+      syncSelectionStyles();
+      updateRaidUI();
+    }
+
+    function updateSceneChart(dayData, nightData, peakData) {
+      const ctx = document.getElementById('sceneComparisonChart');
+      if (!ctx) return;
+      const labels = ['נמוכה', 'בינונית', 'גבוהה', 'קיצונית'];
+
+      if (sceneChart) {
+        sceneChart.data.datasets[0].data = dayData;
+        sceneChart.data.datasets[1].data = nightData;
+        sceneChart.data.datasets[2].data = peakData;
+        sceneChart.update();
+        return;
+      }
+
+      sceneChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'ממוצע יום (Mbps)', data: dayData, backgroundColor: '#6366f1', borderRadius: 6 },
+            { label: 'ממוצע לילה (Mbps)', data: nightData, backgroundColor: '#f59e0b', borderRadius: 6 },
+            { label: 'שיא רשת + תקורה (Mbps)', data: peakData, backgroundColor: '#ef4444', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Heebo', weight: 'bold' } } }
+          },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Mbps', font: { family: 'Heebo', weight: 'bold' } } },
+            x: { ticks: { font: { family: 'Heebo', weight: 'bold' } } }
+          }
+        }
+      });
+    }
+
+    function syncSelectionStyles() {
+      document.querySelectorAll('#codecCards button').forEach(b => b.classList.toggle('card-selected', b.dataset.codec === state.codec));
+      document.querySelectorAll('#sceneCards button').forEach(b => b.classList.toggle('card-selected', b.dataset.scene === state.scene));
+      document.querySelectorAll('#sensorCards button').forEach(b => b.classList.toggle('card-selected', b.dataset.sensor === state.sensorClass));
+      document.querySelectorAll('#gopCards button').forEach(b => b.classList.toggle('card-selected', b.dataset.gop === state.gop));
+
+      document.getElementById('modeVbrBtn').className =
+        `flex-1 py-2.5 px-3 rounded-xl border text-xs font-extrabold transition ${state.bitrateMode === 'VBR' ? 'card-selected text-indigo-700' : 'border-slate-200 bg-white text-slate-600'}`;
+      document.getElementById('modeCbrBtn').className =
+        `flex-1 py-2.5 px-3 rounded-xl border text-xs font-extrabold transition ${state.bitrateMode === 'CBR' ? 'card-selected text-indigo-700' : 'border-slate-200 bg-white text-slate-600'}`;
+      document.getElementById('cbrCapContainer').classList.toggle('hidden', state.bitrateMode !== 'CBR');
+
+      document.getElementById('ovh12Btn').className =
+        `flex-1 py-1.5 rounded-lg border text-xs font-bold transition ${state.overheadPct === 12 ? 'card-selected text-indigo-700' : 'border-slate-200 bg-white text-slate-600'}`;
+      document.getElementById('ovh20Btn').className =
+        `flex-1 py-1.5 rounded-lg border text-xs font-bold transition ${state.overheadPct === 20 ? 'card-selected text-indigo-700' : 'border-slate-200 bg-white text-slate-600'}`;
+
+      document.querySelectorAll('.day-btn').forEach(b => {
+        b.classList.toggle('card-selected', Number(b.dataset.days) === state.retentionDays);
+      });
+    }
+
+    // =========================================================================
+    // CALIBRATION PANEL BUILDER
+    // =========================================================================
+    const CALIB_FIELDS = [
+      { id: 'baseBpp', label: 'Base BPP', min: 0.030, max: 0.120, step: 0.005, get: () => calib.baseBpp, set: v => calib.baseBpp = v },
+      { id: 'fpsExp', label: 'חזקת FPS (Exponent)', min: 0.40, max: 1.00, step: 0.05, get: () => calib.fpsExp, set: v => calib.fpsExp = v },
+      { id: 'kPeak', label: 'מקדם שיא רשת (K_peak)', min: 1.10, max: 2.50, step: 0.05, get: () => calib.kPeak, set: v => calib.kPeak = v },
+      { id: 'codecH265', label: 'K_codec: H.265', min: 0.30, max: 1.00, step: 0.05, get: () => calib.kCodec['H.265'], set: v => calib.kCodec['H.265'] = v },
+      { id: 'codecAV1', label: 'K_codec: AV1', min: 0.25, max: 1.00, step: 0.05, get: () => calib.kCodec['AV1'], set: v => calib.kCodec['AV1'] = v },
+      { id: 'codecMJPEG', label: 'K_codec: MJPEG', min: 2.00, max: 6.00, step: 0.25, get: () => calib.kCodec['MJPEG'], set: v => calib.kCodec['MJPEG'] = v },
+      { id: 'smartLow', label: 'K_smart: סצנה נמוכה', min: 0.25, max: 1.00, step: 0.05, get: () => calib.kSmart.low, set: v => calib.kSmart.low = v },
+      { id: 'smartMed', label: 'K_smart: סצנה בינונית', min: 0.35, max: 1.00, step: 0.05, get: () => calib.kSmart.medium, set: v => calib.kSmart.medium = v },
+      { id: 'smartHigh', label: 'K_smart: סצנה גבוהה', min: 0.50, max: 1.00, step: 0.05, get: () => calib.kSmart.high, set: v => calib.kSmart.high = v },
+      { id: 'smartExt', label: 'K_smart: סצנה קיצונית', min: 0.60, max: 1.00, step: 0.05, get: () => calib.kSmart.extreme, set: v => calib.kSmart.extreme = v },
+      { id: 'sceneLow', label: 'K_scene: נמוכה', min: 0.30, max: 1.20, step: 0.05, get: () => calib.kScene.low, set: v => calib.kScene.low = v },
+      { id: 'sceneMed', label: 'K_scene: בינונית', min: 0.60, max: 1.50, step: 0.05, get: () => calib.kScene.medium, set: v => calib.kScene.medium = v },
+      { id: 'sceneHigh', label: 'K_scene: גבוהה', min: 1.00, max: 2.20, step: 0.05, get: () => calib.kScene.high, set: v => calib.kScene.high = v },
+      { id: 'sceneExt', label: 'K_scene: קיצונית', min: 1.30, max: 3.00, step: 0.05, get: () => calib.kScene.extreme, set: v => calib.kScene.extreme = v },
+      { id: 'nightPrem', label: 'K_night: חיישן פרימיום', min: 1.00, max: 1.60, step: 0.05, get: () => calib.kNight.premium, set: v => calib.kNight.premium = v },
+      { id: 'nightStd', label: 'K_night: חיישן סטנדרטי', min: 1.10, max: 2.00, step: 0.05, get: () => calib.kNight.standard, set: v => calib.kNight.standard = v },
+      { id: 'nightBasic', label: 'K_night: חיישן בסיסי', min: 1.20, max: 2.50, step: 0.05, get: () => calib.kNight.basic, set: v => calib.kNight.basic = v },
+      { id: 'gop2s', label: 'K_gop: 2 שניות', min: 0.60, max: 1.00, step: 0.05, get: () => calib.kGop['2s'], set: v => calib.kGop['2s'] = v },
+      { id: 'gop4s', label: 'K_gop: 4 שניות Dynamic', min: 0.50, max: 1.00, step: 0.05, get: () => calib.kGop['4s'], set: v => calib.kGop['4s'] = v }
+    ];
+
+    function renderCalibrationControls() {
+      const grid = document.getElementById('calibrationControlsGrid');
+      grid.innerHTML = CALIB_FIELDS.map(f => {
+        const val = f.get();
+        const decimals = f.step < 0.01 ? 3 : 2;
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-800">${f.label}</span>
+              <input type="number" id="calNum_${f.id}" value="${val.toFixed(decimals)}" min="${f.min}" max="${f.max}" step="${f.step}"
+                oninput="onCalibChange('${f.id}', this.value)"
+                class="w-20 text-center rounded-lg border border-slate-300 bg-white px-1.5 py-0.5 text-xs font-extrabold text-indigo-700 outline-none" />
+            </div>
+            <input type="range" id="calRng_${f.id}" value="${val}" min="${f.min}" max="${f.max}" step="${f.step}"
+              oninput="onCalibChange('${f.id}', this.value)" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-400 font-bold">
+              <span>${f.min}</span><span>${((f.min + f.max) / 2).toFixed(2)}</span><span>${f.max}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onCalibChange(id, rawVal) {
+      const f = CALIB_FIELDS.find(x => x.id === id);
+      if (!f) return;
+      const v = parseFloat(rawVal);
+      if (isNaN(v)) return;
+      f.set(v);
+      document.getElementById(`calNum_${id}`).value = v;
+      document.getElementById(`calRng_${id}`).value = v;
+      saveCalibration();
+      updateAll();
+    }
+
+    function applyCalibrationProfile(name) {
+      calib = JSON.parse(JSON.stringify(CALIBRATION_PROFILES[name] || DEFAULT_CALIBRATION));
+      saveCalibration();
+      renderCalibrationControls();
+      updateAll();
+      const labels = { balanced: 'תקן הנדסי מאוזן', conservative: 'שמרני למכרז (+15%)', aggressive: 'דחיסה אגרסיבית' };
+      showToast(`פרופיל כיול עודכן: ${labels[name] || name}`, 'success');
+    }
+
+    // =========================================================================
+    // DATASHEET ANALYZER (GEMINI API + CLIENT-SIDE PDF.JS / REGEX FALLBACK)
+    // =========================================================================
+    function getSavedApiKey() {
+      try { return localStorage.getItem('cctv_gemini_api_key') || ''; } catch (e) { return ''; }
+    }
+
+    function updateApiKeyStatus() {
+      const key = getSavedApiKey();
+      const badge = document.getElementById('apiKeyStatusBadge');
+      document.getElementById('geminiApiKeyInput').value = key;
+      if (key) {
+        badge.textContent = 'מפתח API אישי מוגדר';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        badge.textContent = 'ללא מפתח מותאם (מצב אוטומטי / Fallback מקומי)';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+      }
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      try { localStorage.setItem('cctv_gemini_api_key', val); } catch (e) {}
+      updateApiKeyStatus();
+      showToast(val ? 'מפתח Gemini API נשמר בדפדפן' : 'המפתח נוקה', 'success');
+    }
+
+    function clearApiKey() {
+      try { localStorage.removeItem('cctv_gemini_api_key'); } catch (e) {}
+      updateApiKeyStatus();
+      showToast('מפתח API הוסר', 'info');
+    }
+
+    function switchUploadTab(tab) {
+      currentUploadTab = tab;
+      const isFile = tab === 'file';
+      document.getElementById('fileUploadPane').classList.toggle('hidden', !isFile);
+      document.getElementById('textPastePane').classList.toggle('hidden', isFile);
+      document.getElementById('tabFileBtn').className = isFile
+        ? 'px-4 py-2 text-sm font-bold rounded-lg bg-white text-indigo-700 shadow-sm transition'
+        : 'px-4 py-2 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('tabTextBtn').className = !isFile
+        ? 'px-4 py-2 text-sm font-bold rounded-lg bg-white text-indigo-700 shadow-sm transition'
+        : 'px-4 py-2 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+    }
+
+    function handleFileSelect(file) {
+      if (!file) return;
+      selectedFile = file;
+      document.getElementById('selectedFileName').textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+      document.getElementById('selectedFileBadge').classList.remove('hidden');
+    }
+
+    function clearSelectedFile(e) {
+      if (e) e.stopPropagation();
+      selectedFile = null;
+      document.getElementById('datasheetFileInput').value = '';
+      document.getElementById('selectedFileBadge').classList.add('hidden');
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function extractTextFromPdfLocal(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      const maxPages = Math.min(pdf.numPages, 6);
+      for (let i = 1; i <= maxPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += content.items.map(it => it.str).join(' ') + '\n';
+      }
+      return fullText;
+    }
+
+    function parseDatasheetLocally(rawText, fallbackName = 'מצלמה מדאטאשיט') {
+      const text = rawText || '';
+      const upper = text.toUpperCase();
+
+      // Resolution regex (e.g., 2560 x 1440, 3840×2160)
+      let width = 2560, height = 1440;
+      const resMatches = [...text.matchAll(/\b([1-6]\d{3})\s*[x×*]\s*([1-4]\d{3})\b/gi)];
+      if (resMatches.length) {
+        // Pick largest pixel area
+        let bestArea = 0;
+        resMatches.forEach(m => {
+          const w = parseInt(m[1], 10), h = parseInt(m[2], 10);
+          if (w * h > bestArea && w <= 8192 && h <= 8192) {
+            bestArea = w * h; width = w; height = h;
+          }
+        });
+      }
+
+      // FPS regex
+      let maxFps = 25;
+      const fpsMatch = text.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*fps|(\d{1,2})\s*fps/i);
+      if (fpsMatch) {
+        const val = parseInt(fpsMatch[2] || fpsMatch[1] || fpsMatch[3], 10);
+        if (val >= 5 && val <= 60) maxFps = val;
+      }
+
+      // Codec & Smart Compression
+      let preferredCodec = 'H.264';
+      if (/H\.?265|HEVC/i.test(text)) preferredCodec = 'H.265';
+      else if (/\bAV1\b/i.test(text)) preferredCodec = 'AV1';
+
+      let smartCompression = false;
+      let smartCompressionName = 'ללא';
+      if (/Zipstream/i.test(text)) { smartCompression = true; smartCompressionName = 'Axis Zipstream'; }
+      else if (/WiseStream/i.test(text)) { smartCompression = true; smartCompressionName = 'Hanwha WiseStream'; }
+      else if (/Smart\s*H\.?265\+/i.test(text)) { smartCompression = true; smartCompressionName = 'Smart H.265+'; }
+      else if (/H\.?265\+/i.test(text)) { smartCompression = true; smartCompressionName = 'H.265+'; }
+
+      // Sensor Class
+      let sensorClass = 'standard';
+      let sensorDetails = 'לא צוין במדויק';
+      const sensorMatch = text.match(/1\s*\/\s*(1\.2|1\.8|2\.7|2\.8|2\.9|3\.0|3)\s*["”']?/i);
+      const luxMatch = text.match(/(0\.00\d+|0\.0\d+|0\.\d+)\s*lux/i);
+      if (sensorMatch) sensorDetails = `1/${sensorMatch[1]}"`;
+      if (luxMatch) sensorDetails += ` (${luxMatch[1]} Lux)`;
+
+      if (/1\s*\/\s*(1\.2|1\.8)/i.test(text) || /ColorVu|Lightfinder|DarkFighter/i.test(text) || (luxMatch && parseFloat(luxMatch[1]) < 0.005)) {
+        sensorClass = 'premium';
+      } else if (/1\s*\/\s*3\b/i.test(text)) {
+        sensorClass = 'basic';
+      }
+
+      // Bitrate range
+      let minBitrateKbps = 32, maxBitrateMbps = 16;
+      const kbpsMatch = text.match(/(\d{2,4})\s*Kbps/i);
+      if (kbpsMatch) minBitrateKbps = parseInt(kbpsMatch[1], 10);
+      const mbpsMatch = text.match(/(\d{1,2})\s*Mbps/i);
+      if (mbpsMatch) maxBitrateMbps = parseInt(mbpsMatch[1], 10);
+
+      // Guess Model Name from first non-empty line
+      const firstLine = text.split('\n').map(l => l.trim()).find(l => l.length > 3 && l.length < 70);
+      const modelName = firstLine || fallbackName.replace(/\.[^.]+$/, '');
+
+      return {
+        modelName, width, height, maxFps, preferredCodec,
+        smartCompression, smartCompressionName, sensorClass, sensorDetails,
+        minBitrateKbps, maxBitrateMbps,
+        engineeringNotes: 'חולץ באמצעות מנוע Regex מקומי (PDF.js). מומלץ לוודא את הרזולוציה וגבול ה-Bitrate מול הדאטאשיט.'
+      };
+    }
+
+    async function analyzeDatasheet() {
+      const btn = document.getElementById('analyzeBtn');
+      const icon = document.getElementById('analyzeIcon');
+      const spinner = document.getElementById('analyzeSpinner');
+      const btnText = document.getElementById('analyzeBtnText');
+
+      if (currentUploadTab === 'file' && !selectedFile) {
+        showToast('אנא בחר קובץ דאטאשיט (PDF או תמונה) לפני הניתוח.', 'error');
+        return;
+      }
+      if (currentUploadTab === 'text' && !document.getElementById('datasheetTextInput').value.trim()) {
+        showToast('אנא הדבק טקסט מתוך מפרט המצלמה.', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      icon.classList.add('hidden');
+      spinner.classList.remove('hidden');
+      btnText.textContent = 'מנתח דאטאשיט...';
+
+      const promptText = `אתה מהנדס מערכות CCTV. נתח את הדאטאשיט המצורף וחלץ JSON מדויק:
+sensorClass: "premium" (1/1.2"-1/1.8" או <0.005 Lux או ColorVu/Lightfinder), "standard" (1/2.7"-1/2.8"), "basic" (1/3" ומטה).`;
+
+      let parsedData = null;
+      let parseMode = 'Gemini AI';
+
+      try {
+        const parts = [];
+        if (currentUploadTab === 'file') {
+          if (selectedFile.type === 'text/plain' || selectedFile.name.endsWith('.txt')) {
+            const txt = await selectedFile.text();
+            parts.push({ text: `${promptText}\n\n${txt}` });
+          } else {
+            const b64 = await fileToBase64(selectedFile);
+            parts.push({ text: promptText });
+            parts.push({ inlineData: { mimeType: selectedFile.type || 'application/pdf', data: b64 } });
+          }
+        } else {
+          parts.push({ text: `${promptText}\n\n${document.getElementById('datasheetTextInput').value.trim()}` });
+        }
+
+        const apiKey = getSavedApiKey();
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const payload = {
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                modelName: { type: 'STRING' },
+                width: { type: 'INTEGER' },
+                height: { type: 'INTEGER' },
+                maxFps: { type: 'INTEGER' },
+                preferredCodec: { type: 'STRING', enum: ['H.264', 'H.265', 'AV1', 'MJPEG'] },
+                smartCompression: { type: 'BOOLEAN' },
+                smartCompressionName: { type: 'STRING' },
+                sensorClass: { type: 'STRING', enum: ['premium', 'standard', 'basic'] },
+                sensorDetails: { type: 'STRING' },
+                minBitrateKbps: { type: 'NUMBER' },
+                maxBitrateMbps: { type: 'NUMBER' },
+                engineeringNotes: { type: 'STRING' }
+              },
+              required: ['modelName', 'width', 'height', 'maxFps', 'preferredCodec', 'smartCompression', 'sensorClass', 'engineeringNotes']
+            }
+          }
+        };
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) throw new Error(`API HTTP ${response.status}`);
+        const jsonRes = await response.json();
+        const textOut = jsonRes?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!textOut) throw new Error('Empty AI response');
+        parsedData = JSON.parse(textOut);
+      } catch (apiErr) {
+        // Automatic Fallback to Client-Side PDF.js + Regex Parser
+        parseMode = 'חילוץ מקומי (PDF.js + Regex Fallback)';
+        try {
+          if (currentUploadTab === 'text') {
+            parsedData = parseDatasheetLocally(document.getElementById('datasheetTextInput').value);
+          } else if (selectedFile && (selectedFile.type === 'application/pdf' || selectedFile.name.toLowerCase().endsWith('.pdf'))) {
+            const pdfText = await extractTextFromPdfLocal(selectedFile);
+            parsedData = parseDatasheetLocally(pdfText, selectedFile.name);
+          } else if (selectedFile && (selectedFile.type === 'text/plain' || selectedFile.name.endsWith('.txt'))) {
+            const txt = await selectedFile.text();
+            parsedData = parseDatasheetLocally(txt, selectedFile.name);
+          } else {
+            showToast('ניתוח תמונות דורש מפתח Gemini API פעיל. הזן מפתח בהגדרות או העלה PDF/טקסט.', 'warning');
+          }
+        } catch (localErr) {
+          showToast('לא ניתן היה לנתח את הקובץ. ודא שה-PDF תקין או הגדר מפתח Gemini API.', 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        icon.classList.remove('hidden');
+        spinner.classList.add('hidden');
+        btnText.textContent = 'נתח דאטאשיט ומלא פרמטרים';
+      }
+
+      if (parsedData) {
+        applyParsedCameraData(parsedData, parseMode);
+      }
+    }
+
+    function applyParsedCameraData(data, modeLabel) {
+      state.cameraName = data.modelName || 'מצלמה שנותחה';
+      state.width = data.width || 2560;
+      state.height = data.height || 1440;
+      state.fps = Math.min(60, Math.max(1, data.maxFps || 25));
+      state.codec = ['H.264', 'H.265', 'AV1', 'MJPEG'].includes(data.preferredCodec) ? data.preferredCodec : 'H.265';
+      state.smartCompression = Boolean(data.smartCompression);
+      state.smartCompressionName = data.smartCompressionName || 'Zipstream / WiseStream / H.265+';
+      state.sensorClass = ['premium', 'standard', 'basic'].includes(data.sensorClass) ? data.sensorClass : 'standard';
+      if (data.minBitrateKbps) state.minBitrateKbps = data.minBitrateKbps;
+      if (data.maxBitrateMbps) state.maxBitrateMbps = data.maxBitrateMbps;
+
+      // Sync DOM
+      document.getElementById('cameraName').value = state.cameraName;
+      document.getElementById('resWidth').value = state.width;
+      document.getElementById('resHeight').value = state.height;
+      syncResolutionDropdown();
+      document.getElementById('fpsInput').value = state.fps;
+      document.getElementById('fpsSlider').value = state.fps;
+      document.getElementById('smartCodecToggle').checked = state.smartCompression;
+      document.getElementById('smartNameInput').value = state.smartCompressionName;
+      document.getElementById('minBitrateKbps').value = state.minBitrateKbps;
+      document.getElementById('maxBitrateMbps').value = state.maxBitrateMbps;
+
+      // Show Summary Card
+      const tierLabels = { premium: 'פרימיום (1/1.2"-1/1.8")', standard: 'סטנדרטי (1/2.8")', basic: 'בסיסי (1/3" ומטה)' };
+      document.getElementById('aiModeBadge').textContent = `מצב ניתוח: ${modeLabel}`;
+      document.getElementById('aiResultGrid').innerHTML = `
+        <div class="bg-white rounded-xl p-3 border border-emerald-100">
+          <div class="text-xs text-slate-500">דגם ורזולוציה</div>
+          <div class="font-extrabold text-slate-900 mt-0.5">${state.cameraName}</div>
+          <div class="text-xs font-bold text-indigo-700">${state.width}×${state.height} @ ${state.fps} FPS</div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-emerald-100">
+          <div class="text-xs text-slate-500">קודק ודחיסה חכמה</div>
+          <div class="font-extrabold text-slate-900 mt-0.5">${state.codec}</div>
+          <div class="text-xs font-bold text-emerald-700">${state.smartCompression ? `✓ ${state.smartCompressionName}` : 'ללא דחיסה חכמה'}</div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-emerald-100">
+          <div class="text-xs text-slate-500">סיווג חיישן לילה</div>
+          <div class="font-extrabold text-slate-900 mt-0.5">${tierLabels[state.sensorClass]}</div>
+          <div class="text-xs text-slate-500">${data.sensorDetails || ''}</div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-emerald-100">
+          <div class="text-xs text-slate-500">טווח Bitrate</div>
+          <div class="font-extrabold text-slate-900 mt-0.5">${state.minBitrateKbps} Kbps – ${state.maxBitrateMbps} Mbps</div>
+        </div>
+      `;
+      document.getElementById('aiResultNotes').innerHTML = `<strong>הערות הנדסיות:</strong> ${data.engineeringNotes || ''}`;
+      document.getElementById('aiResultCard').classList.remove('hidden');
+
+      updateAll();
+      showToast(`הניתוח הושלם (${modeLabel})`, 'success');
+    }
+
+    // =========================================================================
+    // PROJECT BOM MANAGEMENT
+    // =========================================================================
+    function addToProject() {
+      const m = computeCameraMetrics(state.scene);
+      projectItems.push({
+        id: Date.now(),
+        name: state.cameraName || 'מצלמה ללא שם',
+        details: `${state.width}×${state.height}, ${state.fps}fps, ${state.codec}${state.smartCompression ? '+' : ''}, ${state.retentionDays} ימים`,
+        quantity: state.quantity,
+        avgPerCam: m.bitrate24h,
+        peakPerCam: m.networkPeakSingle,
+        gbDayPerCam: m.storageGBDay,
+        storageTBPerCam: m.storageTBPeriod
+      });
+      saveProjectItems();
+      renderProjectTable();
+      updateRaidUI();
+      showToast(`"${state.cameraName}" (×${state.quantity}) נוסף לסל הפרויקט`, 'success');
+    }
+
+    function updateProjectItemQty(id, newQty) {
+      const item = projectItems.find(i => i.id === id);
+      if (!item) return;
+      item.quantity = Math.max(1, parseInt(newQty, 10) || 1);
+      saveProjectItems();
+      renderProjectTable();
+      updateRaidUI();
+    }
+
+    function removeProjectItem(id) {
+      projectItems = projectItems.filter(i => i.id !== id);
+      saveProjectItems();
+      renderProjectTable();
+      updateRaidUI();
+    }
+
+    function clearProject() {
+      if (!projectItems.length) return;
+      projectItems = [];
+      saveProjectItems();
+      renderProjectTable();
+      updateRaidUI();
+      showToast('סל הפרויקט נוקה', 'info');
+    }
+
+    function renderProjectTable() {
+      const tbody = document.getElementById('projectTableBody');
+      const tfoot = document.getElementById('projectTableFoot');
+      const uplinkBar = document.getElementById('projectUplinkBar');
+
+      const totalQty = projectItems.reduce((s, i) => s + i.quantity, 0);
+      document.getElementById('headerBasketCount').textContent = totalQty;
+
+      if (!projectItems.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">סל הפרויקט ריק כרגע. לחץ על <strong>"הוסף מצלמה לסל הפרויקט"</strong> כדי לצבור דגמים.</td></tr>`;
+        tfoot.classList.add('hidden');
+        uplinkBar.classList.add('hidden');
+        return;
+      }
+
+      tbody.innerHTML = projectItems.map(i => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-extrabold text-slate-900">${i.name}</td>
+          <td class="py-3 px-4 text-xs text-slate-500">${i.details}</td>
+          <td class="py-3 px-4">
+            <input type="number" min="1" max="5000" value="${i.quantity}" onchange="updateProjectItemQty(${i.id}, this.value)"
+              class="w-16 text-center rounded-lg border border-slate-300 px-1.5 py-1 text-xs font-extrabold text-indigo-700 outline-none" />
+          </td>
+          <td class="py-3 px-4 text-indigo-700 font-bold">${(i.avgPerCam * i.quantity).toFixed(2)}</td>
+          <td class="py-3 px-4 text-amber-700 font-bold">${(i.peakPerCam * i.quantity).toFixed(2)}</td>
+          <td class="py-3 px-4 text-slate-700 font-semibold">${(i.gbDayPerCam * i.quantity).toFixed(1)}</td>
+          <td class="py-3 px-4 text-emerald-700 font-bold">${(i.storageTBPerCam * i.quantity).toFixed(2)}</td>
+          <td class="py-3 px-4 no-print">
+            <button type="button" onclick="removeProjectItem(${i.id})" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg">✕</button>
+          </td>
+        </tr>
+      `).join('');
+
+      const totalAvg = projectItems.reduce((s, i) => s + i.avgPerCam * i.quantity, 0);
+      const totalPeak = projectItems.reduce((s, i) => s + i.peakPerCam * i.quantity, 0);
+      const totalGBDay = projectItems.reduce((s, i) => s + i.gbDayPerCam * i.quantity, 0);
+      const totalTB = projectItems.reduce((s, i) => s + i.storageTBPerCam * i.quantity, 0);
+      const totalUplink = totalPeak / 0.70;
+
+      document.getElementById('projTotalQty').textContent = totalQty;
+      document.getElementById('projTotalAvg').textContent = `${totalAvg.toFixed(2)} Mbps`;
+      document.getElementById('projTotalPeak').textContent = `${totalPeak.toFixed(2)} Mbps`;
+      document.getElementById('projTotalGBDay').textContent = `${totalGBDay.toFixed(1)} GB`;
+      document.getElementById('projTotalTB').textContent = `${totalTB.toFixed(2)} TB`;
+      document.getElementById('projUplinkVal').textContent = `${totalUplink.toFixed(2)} Mbps`;
+      document.getElementById('projPortBadge').textContent = recommendPort(totalUplink);
+
+      tfoot.classList.remove('hidden');
+      uplinkBar.classList.remove('hidden');
+    }
+
+    function exportProjectCSV() {
+      if (!projectItems.length) {
+        showToast('אין פריטים בסל הפרויקט לייצוא.', 'error');
+        return;
+      }
+      const headers = ['דגם המצלמה', 'הגדרות', 'כמות', 'ממוצע 24ש (Mbps)', 'שיא רשת (Mbps)', 'GB ליום', 'אחסון כולל (TB)'];
+      const rows = projectItems.map(i => [
+        `"${i.name.replace(/"/g, '""')}"`,
+        `"${i.details.replace(/"/g, '""')}"`,
+        i.quantity,
+        (i.avgPerCam * i.quantity).toFixed(2),
+        (i.peakPerCam * i.quantity).toFixed(2),
+        (i.gbDayPerCam * i.quantity).toFixed(1),
+        (i.storageTBPerCam * i.quantity).toFixed(2)
+      ]);
+
+      const totalQty = projectItems.reduce((s, i) => s + i.quantity, 0);
+      const totalAvg = projectItems.reduce((s, i) => s + i.avgPerCam * i.quantity, 0);
+      const totalPeak = projectItems.reduce((s, i) => s + i.peakPerCam * i.quantity, 0);
+      const totalGB = projectItems.reduce((s, i) => s + i.gbDayPerCam * i.quantity, 0);
+      const totalTB = projectItems.reduce((s, i) => s + i.storageTBPerCam * i.quantity, 0);
+      rows.push(['"סה״כ פרויקט"', `"Uplink מומלץ: ${(totalPeak / 0.7).toFixed(2)} Mbps"`, totalQty, totalAvg.toFixed(2), totalPeak.toFixed(2), totalGB.toFixed(1), totalTB.toFixed(2)]);
+
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cctv_bom_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('קובץ CSV יוצא בהצלחה!', 'success');
+    }
+
+    // =========================================================================
+    // INPUT HANDLERS & INIT
+    // =========================================================================
+    function stepQuantity(delta) {
+      state.quantity = Math.max(1, (parseInt(state.quantity, 10) || 1) + delta);
+      document.getElementById('quantityInput').value = state.quantity;
+      updateAll();
+    }
+
+    function onResolutionPresetChange(val) {
+      if (val === 'custom') return;
+      const [w, h] = val.split('x').map(Number);
+      state.width = w; state.height = h;
+      document.getElementById('resWidth').value = w;
+      document.getElementById('resHeight').value = h;
+      updateAll();
+    }
+
+    function syncResolutionDropdown() {
+      const sel = document.getElementById('resolutionPreset');
+      const val = `${state.width}x${state.height}`;
+      const exists = [...sel.options].some(o => o.value === val);
+      sel.value = exists ? val : 'custom';
+    }
+
+    function setFps(v) {
+      state.fps = Math.min(60, Math.max(1, parseInt(v, 10) || 1));
+      document.getElementById('fpsInput').value = state.fps;
+      document.getElementById('fpsSlider').value = state.fps;
+      updateAll();
+    }
+
+    function setDays(d) {
+      state.retentionDays = Math.max(1, parseInt(d, 10) || 30);
+      document.getElementById('daysInput').value = state.retentionDays;
+      updateAll();
+    }
+
+    function setOverhead(pct) {
+      state.overheadPct = Math.max(0, parseFloat(pct) || 0);
+      document.getElementById('overheadInput').value = state.overheadPct;
+      updateAll();
+    }
+
+    function selectCodec(c) { state.codec = c; updateAll(); }
+    function selectScene(s) { state.scene = s; updateAll(); }
+    function selectSensor(s) { state.sensorClass = s; updateAll(); }
+    function selectGop(g) { state.gop = g; updateAll(); }
+    function selectBitrateMode(m) { state.bitrateMode = m; updateAll(); }
+    function selectRaidSource(src) { state.raidSource = src; updateRaidUI(); }
+
+    function init() {
+      // Render Sample Presets
+      const pCont = document.getElementById('presetsContainer');
+      SAMPLE_PRESETS.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 hover:border-indigo-400 hover:text-indigo-800 text-xs font-extrabold text-slate-700 transition shadow-sm';
+        b.textContent = p.label;
+        b.onclick = () => {
+          state.scene = p.scene || 'medium';
+          applyParsedCameraData(p, 'Preset מהיר');
+        };
+        pCont.appendChild(b);
+      });
+
+      // Drag & Drop
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('datasheetFileInput');
+      dropZone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', e => handleFileSelect(e.target.files[0]));
+      dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('border-indigo-500', 'bg-indigo-50'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-indigo-500', 'bg-indigo-50'));
+      dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
+        if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]);
+      });
+
+      // Bind Calculator Inputs
+      document.getElementById('cameraName').addEventListener('input', e => { state.cameraName = e.target.value; updateAll(); });
+      document.getElementById('quantityInput').addEventListener('input', e => { state.quantity = Math.max(1, parseInt(e.target.value, 10) || 1); updateAll(); });
+      document.getElementById('resWidth').addEventListener('input', e => { state.width = parseInt(e.target.value, 10) || 1920; syncResolutionDropdown(); updateAll(); });
+      document.getElementById('resHeight').addEventListener('input', e => { state.height = parseInt(e.target.value, 10) || 1080; syncResolutionDropdown(); updateAll(); });
+
+      document.getElementById('fpsInput').addEventListener('input', e => setFps(e.target.value));
+      document.getElementById('fpsSlider').addEventListener('input', e => setFps(e.target.value));
+
+      document.getElementById('smartCodecToggle').addEventListener('change', e => { state.smartCompression = e.target.checked; updateAll(); });
+      document.getElementById('smartNameInput').addEventListener('input', e => { state.smartCompressionName = e.target.value; });
+
+      const dayIn = document.getElementById('dayHoursInput');
+      const daySl = document.getElementById('dayHoursSlider');
+      dayIn.addEventListener('input', e => { state.dayHours = Math.min(24, Math.max(0, parseInt(e.target.value, 10) || 0)); daySl.value = state.dayHours; updateAll(); });
+      daySl.addEventListener('input', e => { state.dayHours = parseInt(e.target.value, 10); dayIn.value = state.dayHours; updateAll(); });
+
+      document.getElementById('cbrCapInput').addEventListener('input', e => { state.cbrCapMbps = parseFloat(e.target.value) || 1; updateAll(); });
+      document.getElementById('minBitrateKbps').addEventListener('input', e => { state.minBitrateKbps = parseFloat(e.target.value) || 0; updateAll(); });
+      document.getElementById('maxBitrateMbps').addEventListener('input', e => { state.maxBitrateMbps = parseFloat(e.target.value) || 16; updateAll(); });
+
+      document.getElementById('subStreamToggle').addEventListener('change', e => { state.includeSub = e.target.checked; updateAll(); });
+      const subIn = document.getElementById('subStreamInput');
+      const subSl = document.getElementById('subStreamSlider');
+      subIn.addEventListener('input', e => { state.subStreamMbps = Math.min(2, Math.max(0.1, parseFloat(e.target.value) || 0.1)); subSl.value = state.subStreamMbps; updateAll(); });
+      subSl.addEventListener('input', e => { state.subStreamMbps = parseFloat(e.target.value); subIn.value = state.subStreamMbps; updateAll(); });
+
+      document.getElementById('overheadInput').addEventListener('input', e => setOverhead(e.target.value));
+      document.getElementById('daysInput').addEventListener('input', e => setDays(e.target.value));
+
+      const recIn = document.getElementById('recHoursInput');
+      const recSl = document.getElementById('recHoursSlider');
+      recIn.addEventListener('input', e => { state.recordingHoursPerDay = Math.min(24, Math.max(1, parseInt(e.target.value, 10) || 24)); recSl.value = state.recordingHoursPerDay; updateAll(); });
+      recSl.addEventListener('input', e => { state.recordingHoursPerDay = parseInt(e.target.value, 10); recIn.value = state.recordingHoursPerDay; updateAll(); });
+
+      // Bind RAID Inputs
+      document.getElementById('raidManualTB').addEventListener('input', e => { state.raidManualTB = parseFloat(e.target.value) || 1; state.raidSource = 'manual'; updateRaidUI(); });
+      document.getElementById('raidDriveTB').addEventListener('change', e => { state.raidDriveTB = parseInt(e.target.value, 10); updateRaidUI(); });
+      document.getElementById('raidLevel').addEventListener('change', e => { state.raidLevel = e.target.value; updateRaidUI(); });
+      document.getElementById('raidHotSpare').addEventListener('change', e => { state.raidHotSpare = parseInt(e.target.value, 10); updateRaidUI(); });
+      document.getElementById('raidTiBToggle').addEventListener('change', e => { state.raidApplyTiB = e.target.checked; updateRaidUI(); });
+
+      const fsIn = document.getElementById('raidFsOverheadInput');
+      const fsSl = document.getElementById('raidFsOverheadSlider');
+      fsIn.addEventListener('input', e => { state.raidFsOverhead = Math.min(15, Math.max(0, parseInt(e.target.value, 10) || 0)); fsSl.value = state.raidFsOverhead; updateRaidUI(); });
+      fsSl.addEventListener('input', e => { state.raidFsOverhead = parseInt(e.target.value, 10); fsIn.value = state.raidFsOverhead; updateRaidUI(); });
+
+      updateApiKeyStatus();
+      renderCalibrationControls();
+      renderProjectTable();
+      updateAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
