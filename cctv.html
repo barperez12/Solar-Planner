@@ -202,14 +202,14 @@
             onclick="loadExample('hikvision')"
             class="px-3 py-1.5 rounded-full bg-[#111827] border border-[#1e293b] text-slate-400 hover:text-slate-100 hover:border-slate-600 transition-colors"
           >
-            Hikvision 4MP ColorVu
+            Hikvision DS-2CD2347G2 (4MP)
           </button>
           <button
             type="button"
             onclick="loadExample('hanwha')"
             class="px-3 py-1.5 rounded-full bg-[#111827] border border-[#1e293b] text-slate-400 hover:text-slate-100 hover:border-slate-600 transition-colors"
           >
-            Hanwha 8MP 4K
+            Hanwha XNO-8083R (6MP)
           </button>
         </div>
       </div>
@@ -248,7 +248,7 @@
             onclick="resetToUpload()"
             class="px-4 py-2 rounded-xl bg-[#111827] hover:bg-slate-800 border border-[#1e293b] text-slate-200 text-sm font-semibold transition-colors"
           >
-            דאטאשיט חדש
+            העלאת דאטאשיט חדש
           </button>
           <button
             type="button"
@@ -260,12 +260,45 @@
         </div>
       </div>
 
-      <!-- Minimal Scope Bar (Camera Count & Retention Days) -->
-      <div class="print-card bg-[#111827] border border-[#1e293b] rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <!-- Camera Count Stepper -->
-        <div class="flex items-center gap-3">
-          <span class="text-sm font-medium text-slate-400 print-muted">כמות מצלמות:</span>
-          <div class="inline-flex items-center bg-[#0b1120] border border-[#1e293b] rounded-xl p-0.5 no-print">
+      <!-- Clean Quick Controls Bar (Resolution, Codec, Cameras, Retention) -->
+      <div class="print-card bg-[#111827] border border-[#1e293b] rounded-2xl p-4 sm:px-5 sm:py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <!-- 1. Resolution Selector -->
+        <div class="space-y-1.5">
+          <label for="resolutionSelect" class="block text-xs font-medium text-slate-400 print-muted">רזולוציה</label>
+          <select
+            id="resolutionSelect"
+            class="w-full h-10 rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 text-xs sm:text-sm font-semibold text-slate-100 outline-none no-print"
+          ></select>
+          <span id="printResolution" class="hidden print:inline text-sm font-bold"></span>
+        </div>
+
+        <!-- 2. Codec Segmented Toggle (H.264 Default / H.265) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-400 print-muted">קודק דחיסה</span>
+            <span id="h265WarningNote" class="hidden text-[11px] text-amber-400 no-print">לא זוהה בדאטאשיט</span>
+          </div>
+          <div class="grid grid-cols-2 h-10 bg-[#0b1120] border border-[#1e293b] rounded-xl p-1 gap-1 no-print" dir="ltr">
+            <button
+              type="button"
+              id="codecBtnH264"
+              onclick="setCodec('H.264')"
+              class="rounded-lg text-xs font-bold transition-colors"
+            >H.264</button>
+            <button
+              type="button"
+              id="codecBtnH265"
+              onclick="setCodec('H.265')"
+              class="rounded-lg text-xs font-bold transition-colors"
+            >H.265</button>
+          </div>
+          <span id="printCodec" class="hidden print:inline text-sm font-bold" dir="ltr"></span>
+        </div>
+
+        <!-- 3. Camera Count Stepper -->
+        <div class="space-y-1.5">
+          <label for="cameraCountInput" class="block text-xs font-medium text-slate-400 print-muted">כמות מצלמות</label>
+          <div class="flex items-center justify-between h-10 bg-[#0b1120] border border-[#1e293b] rounded-xl px-1 no-print">
             <button
               type="button"
               onclick="stepCameras(-1)"
@@ -278,7 +311,7 @@
               min="1"
               max="5000"
               value="1"
-              class="w-14 text-center bg-transparent text-sm font-bold text-slate-100 outline-none"
+              class="w-16 text-center bg-transparent text-sm font-bold text-slate-100 outline-none"
             />
             <button
               type="button"
@@ -290,25 +323,43 @@
           <span id="printCamCount" class="hidden print:inline text-sm font-bold"></span>
         </div>
 
-        <!-- Retention Days Pills -->
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-sm font-medium text-slate-400 print-muted ml-1">ימי הקלטה:</span>
-          <div id="retentionPills" class="inline-flex flex-wrap items-center gap-1.5 no-print">
-            <button type="button" data-days="7" onclick="setRetention(7)" class="ret-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">7 ימים</button>
-            <button type="button" data-days="14" onclick="setRetention(14)" class="ret-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">14 ימים</button>
-            <button type="button" data-days="30" onclick="setRetention(30)" class="ret-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">30 ימים</button>
-            <button type="button" data-days="60" onclick="setRetention(60)" class="ret-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">60 ימים</button>
-            <button type="button" data-days="90" onclick="setRetention(90)" class="ret-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">90 ימים</button>
+        <!-- 4. Retention Days Stepper -->
+        <div class="space-y-1.5">
+          <label for="retentionDaysInput" class="block text-xs font-medium text-slate-400 print-muted">ימי הקלטה</label>
+          <div class="flex items-center justify-between h-10 bg-[#0b1120] border border-[#1e293b] rounded-xl px-1 no-print">
+            <button
+              type="button"
+              onclick="stepRetention(-1)"
+              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-base transition-colors"
+              aria-label="הפחת יום הקלטה"
+            >−</button>
+            <input
+              type="number"
+              id="retentionDaysInput"
+              min="1"
+              max="3650"
+              value="30"
+              class="w-16 text-center bg-transparent text-sm font-bold text-slate-100 outline-none"
+            />
+            <button
+              type="button"
+              onclick="stepRetention(1)"
+              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-base transition-colors"
+              aria-label="הוסף יום הקלטה"
+            >+</button>
           </div>
           <span id="printRetentionDays" class="hidden print:inline text-sm font-bold"></span>
         </div>
       </div>
 
-      <!-- 3 Large Ultra-Clear Hero KPI Cards (Medium / Recommended Scene) -->
+      <!-- 3 Large Ultra-Clear Hero KPI Cards (Reflects Selected Site Row) -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- KPI 1: 24h Average Bandwidth -->
         <div class="print-card bg-[#111827] border border-[#1e293b] rounded-2xl p-6 flex flex-col justify-between space-y-4">
-          <p class="text-sm font-medium text-slate-400 print-muted">רוחב פס ממוצע (24 שעות)</p>
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-sm font-medium text-slate-400 print-muted">רוחב פס ממוצע (24 שעות)</p>
+            <span id="kpiActiveSceneBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-[#60a5fa] border border-blue-500/30">בינוני</span>
+          </div>
           <div class="flex items-baseline gap-2" dir="ltr">
             <span id="kpiAvgValue" class="text-4xl font-extrabold text-slate-50 tracking-tight">0.0</span>
             <span class="text-base font-semibold text-slate-400 print-muted">Mbps</span>
@@ -323,9 +374,7 @@
             <span id="kpiPeakValue" class="text-4xl font-extrabold text-[#60a5fa] print-accent tracking-tight">0.0</span>
             <span class="text-base font-semibold text-slate-400 print-muted">Mbps</span>
           </div>
-          <p class="text-xs text-slate-400 print-muted pt-3 border-t border-[#1e293b]/80">
-            כולל Peak, סטרים משני ותקורת רשת 12%
-          </p>
+          <p id="kpiPeakSubtext" class="text-xs text-slate-400 print-muted pt-3 border-t border-[#1e293b]/80"></p>
         </div>
 
         <!-- KPI 3: Total Storage -->
@@ -339,18 +388,19 @@
         </div>
       </div>
 
-      <!-- Clean 3-Row Scenario Summary Table -->
+      <!-- Clean 3-Row Scenario Summary Table (Clickable Rows) -->
       <div class="print-card bg-[#111827] border border-[#1e293b] rounded-2xl overflow-hidden">
-        <div class="px-6 py-4 border-b border-[#1e293b]">
+        <div class="px-6 py-4 border-b border-[#1e293b] flex items-center justify-between gap-2">
           <h3 class="text-base font-bold text-slate-100">פירוט לפי אופי האתר</h3>
+          <span class="text-xs text-slate-400 no-print">לחץ על שורה לעדכון כרטיסי הסיכום</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-right text-sm">
             <thead>
               <tr class="text-xs text-slate-400 print-muted border-b border-[#1e293b] bg-[#0b1120]/40">
-                <th class="py-3.5 px-6 font-semibold">מצב / סצנה</th>
-                <th class="py-3.5 px-4 font-semibold">ממוצע (יום / לילה)</th>
-                <th class="py-3.5 px-4 font-semibold">שיא לרשת (Uplink)</th>
+                <th class="py-3.5 px-6 font-semibold">אופי אתר</th>
+                <th class="py-3.5 px-4 font-semibold">ממוצע יום / לילה (Mbps)</th>
+                <th class="py-3.5 px-4 font-semibold">שיא לרשת (Mbps)</th>
                 <th id="tableStorageHeader" class="py-3.5 px-6 font-semibold">אחסון ל-30 ימים</th>
               </tr>
             </thead>
@@ -368,37 +418,17 @@
           </svg>
         </summary>
 
-        <div class="px-6 pb-6 pt-3 border-t border-[#1e293b] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+        <div class="px-6 pb-6 pt-3 border-t border-[#1e293b] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
           <!-- Model -->
           <div>
             <label for="editModel" class="block text-xs text-slate-400 mb-1.5">שם דגם</label>
             <input type="text" id="editModel" class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 py-2 text-slate-100 outline-none" />
           </div>
 
-          <!-- Resolution -->
-          <div>
-            <label class="block text-xs text-slate-400 mb-1.5">רזולוציה (W × H)</label>
-            <div class="flex items-center gap-2">
-              <input type="number" id="editWidth" min="320" max="8192" class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-2.5 py-2 text-center text-slate-100 outline-none" />
-              <span class="text-slate-500">×</span>
-              <input type="number" id="editHeight" min="240" max="8192" class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-2.5 py-2 text-center text-slate-100 outline-none" />
-            </div>
-          </div>
-
           <!-- FPS -->
           <div>
             <label for="editFps" class="block text-xs text-slate-400 mb-1.5">קצב פריימים (FPS)</label>
             <input type="number" id="editFps" min="1" max="60" class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 py-2 text-slate-100 outline-none" />
-          </div>
-
-          <!-- Codec -->
-          <div>
-            <label for="editCodec" class="block text-xs text-slate-400 mb-1.5">קודק</label>
-            <select id="editCodec" class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 py-2 text-slate-100 outline-none">
-              <option value="H.265">H.265</option>
-              <option value="H.264">H.264</option>
-              <option value="AV1">AV1</option>
-            </select>
           </div>
 
           <!-- Sensor Tier -->
@@ -413,12 +443,12 @@
 
           <!-- Max Bitrate -->
           <div>
-            <label for="editMaxBitrate" class="block text-xs text-slate-400 mb-1.5">תקרת Bitrate מהמפרט (Mbps, אופציונלי)</label>
+            <label for="editMaxBitrate" class="block text-xs text-slate-400 mb-1.5">תקרת Bitrate (Mbps, אופציונלי)</label>
             <input type="number" id="editMaxBitrate" min="0" max="200" step="0.5" placeholder="ללא הגבלה" class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 py-2 text-slate-100 placeholder:text-slate-600 outline-none" />
           </div>
 
           <!-- Smart Compression Toggle -->
-          <div class="sm:col-span-2 lg:col-span-3 pt-1 flex flex-wrap items-center justify-between gap-3">
+          <div class="sm:col-span-2 lg:col-span-4 pt-1 flex flex-wrap items-center justify-between gap-3">
             <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
               <input type="checkbox" id="editSmartToggle" class="w-4 h-4 rounded accent-[#3b82f6]" />
               <span class="text-sm text-slate-200">תמיכה בדחיסה חכמה (Zipstream / WiseStream / H.265+)</span>
@@ -479,51 +509,64 @@
 
     const API_KEY_STORAGE = 'cctv_gemini_api_key';
 
+    const STANDARD_RESOLUTIONS = [
+      { label: '12MP', width: 4000, height: 3000 },
+      { label: '8MP / 4K', width: 3840, height: 2160 },
+      { label: '6MP', width: 3072, height: 2048 },
+      { label: '5MP', width: 2592, height: 1944 },
+      { label: '4MP', width: 2560, height: 1440 },
+      { label: '3MP', width: 2048, height: 1536 },
+      { label: '2MP / 1080p', width: 1920, height: 1080 },
+      { label: '1.3MP', width: 1280, height: 960 },
+      { label: '1MP / 720p', width: 1280, height: 720 },
+      { label: 'D1', width: 704, height: 576 }
+    ];
+
     const EXAMPLES = {
       axis: {
         model: 'Axis P3265-LVE',
         manufacturer: 'Axis',
-        width: 1920,
-        height: 1080,
-        megapixels: 2,
+        maxWidth: 1920,
+        maxHeight: 1080,
         fps: 25,
-        bestCodec: 'H.265',
+        supportsH265: true,
         hasSmartCompression: true,
         smartName: 'Zipstream',
         sensorTier: 'premium',
         sensorLabel: '1/2.8" Lightfinder 2.0',
+        minBitrateMbps: null,
         maxBitrateMbps: 16,
         confidenceNote: '',
         sourceLabel: 'נתוני דוגמה'
       },
       hikvision: {
-        model: 'Hikvision DS-2CD2047G2-LU (ColorVu)',
+        model: 'Hikvision DS-2CD2347G2-LU (ColorVu)',
         manufacturer: 'Hikvision',
-        width: 2688,
-        height: 1520,
-        megapixels: 4,
+        maxWidth: 2688,
+        maxHeight: 1520,
         fps: 25,
-        bestCodec: 'H.265',
+        supportsH265: true,
         hasSmartCompression: true,
         smartName: 'H.265+',
         sensorTier: 'premium',
         sensorLabel: '1/1.8" CMOS',
+        minBitrateMbps: null,
         maxBitrateMbps: 16,
         confidenceNote: '',
         sourceLabel: 'נתוני דוגמה'
       },
       hanwha: {
-        model: 'Hanwha XNO-9083R (8MP 4K)',
+        model: 'Hanwha XNO-8083R (6MP)',
         manufacturer: 'Hanwha Vision',
-        width: 3840,
-        height: 2160,
-        megapixels: 8,
+        maxWidth: 3328,
+        maxHeight: 1872,
         fps: 25,
-        bestCodec: 'H.265',
+        supportsH265: true,
         hasSmartCompression: true,
         smartName: 'WiseStream III',
         sensorTier: 'premium',
         sensorLabel: '1/1.8" CMOS',
+        minBitrateMbps: null,
         maxBitrateMbps: 20,
         confidenceNote: '',
         sourceLabel: 'נתוני דוגמה'
@@ -531,16 +574,20 @@
     };
 
     const SCENES = [
-      { id: 'quiet', title: 'סצנה שקטה', subtitle: 'מסדרון / משרד / מחסן', kScene: 0.65, kSmart: 0.50, recommended: false },
-      { id: 'medium', title: 'סצנה בינונית', subtitle: 'רחוב / חניון / פארק', kScene: 1.00, kSmart: 0.70, recommended: true },
-      { id: 'busy', title: 'סצנה עמוסה', subtitle: 'כביש ראשי / צומת / צמחייה', kScene: 1.50, kSmart: 0.90, recommended: false }
+      { id: 'quiet', title: 'שקט', shortTitle: 'שקט', subtitle: 'מסדרון / משרד / מחסן', kScene: 0.65, kSmart: 0.55, recommended: false },
+      { id: 'medium', title: 'בינוני', shortTitle: 'בינוני', subtitle: 'חניון / רחוב / פארק', kScene: 1.00, kSmart: 0.72, recommended: true },
+      { id: 'busy', title: 'עמוס', shortTitle: 'עמוס', subtitle: 'כביש ראשי / כיכר / צמחייה', kScene: 1.50, kSmart: 0.90, recommended: false }
     ];
 
-    const CODEC_FACTOR = { 'H.264': 1.00, 'H.265': 0.65, 'AV1': 0.55 };
+    const CODEC_FACTOR = { 'H.264': 1.00, 'H.265': 0.65 };
     const NIGHT_FACTOR = { premium: 1.20, standard: 1.40, basic: 1.70 };
 
     // App State
     let currentSpec = null;
+    let selectedWidth = 1920;
+    let selectedHeight = 1080;
+    let selectedCodec = 'H.264'; // ALWAYS default to H.264
+    let activeSceneId = 'medium';
     let cameraCount = 1;
     let retentionDays = 30;
 
@@ -632,29 +679,85 @@
     // =========================================================================
     // ENGINEERING CALCULATION MODEL (BPP-BASED)
     // =========================================================================
+    function formatMpLabel(w, h) {
+      const mp = (w * h) / 1_000_000;
+      if (mp < 0.6) return 'D1';
+      return `${mp >= 2 ? Math.round(mp) : mp.toFixed(1)}MP`;
+    }
+
+    function populateResolutionDropdown(maxW, maxH) {
+      const select = document.getElementById('resolutionSelect');
+      const maxPixels = maxW * maxH;
+      const maxMpLabel = formatMpLabel(maxW, maxH);
+
+      const options = [
+        {
+          value: `${maxW}x${maxH}`,
+          text: `${maxMpLabel} – ${maxW}×${maxH} (מקסימום)`
+        }
+      ];
+
+      for (const res of STANDARD_RESOLUTIONS) {
+        const px = res.width * res.height;
+        // Strictly smaller than maxPixels and not within ~5% of maxPixels
+        if (px < maxPixels * 0.95) {
+          options.push({
+            value: `${res.width}x${res.height}`,
+            text: `${res.label} – ${res.width}×${res.height}`
+          });
+        }
+      }
+
+      select.innerHTML = options
+        .map(o => `<option value="${o.value}">${o.text}</option>`)
+        .join('');
+      select.value = `${maxW}x${maxH}`;
+    }
+
+    function applyLoadedSpec(spec) {
+      currentSpec = spec;
+      selectedWidth = Math.max(320, Number(spec.maxWidth) || 1920);
+      selectedHeight = Math.max(240, Number(spec.maxHeight) || 1080);
+      selectedCodec = 'H.264'; // Always default to H.264
+      activeSceneId = 'medium';
+      cameraCount = 1;
+      retentionDays = 30;
+
+      populateResolutionDropdown(selectedWidth, selectedHeight);
+      syncEditAccordionInputs();
+      renderSummary();
+      showView('summary');
+    }
+
     function calculateScene(spec, sceneObj) {
-      const W = Math.max(320, Number(spec.width) || 1920);
-      const H = Math.max(240, Number(spec.height) || 1080);
+      const W = Math.max(320, Number(selectedWidth) || 1920);
+      const H = Math.max(240, Number(selectedHeight) || 1080);
       const fps = Math.max(1, Math.min(60, Number(spec.fps) || 25));
 
       const base = (W * H * 25 * 0.065) / 1_000_000;
       const fpsFactor = Math.pow(fps / 25, 0.65);
-      const kCodec = CODEC_FACTOR[spec.bestCodec] || 0.65;
+      const kCodec = CODEC_FACTOR[selectedCodec] || 1.00;
       const kSmart = spec.hasSmartCompression ? sceneObj.kSmart : 1.00;
       const kNight = NIGHT_FACTOR[spec.sensorTier] || 1.40;
 
       let dayMbps = base * fpsFactor * kCodec * kSmart * sceneObj.kScene;
       let nightMbps = dayMbps * kNight;
 
-      // Clamp to datasheet max bitrate if specified and valid
+      // Clamp to datasheet bitrate bounds if specified
+      const minCap = Number(spec.minBitrateMbps);
       const maxCap = Number(spec.maxBitrateMbps);
+      if (minCap && minCap > 0) {
+        dayMbps = Math.max(dayMbps, minCap);
+        nightMbps = Math.max(nightMbps, minCap);
+      }
       if (maxCap && maxCap > 0) {
         dayMbps = Math.min(dayMbps, maxCap);
         nightMbps = Math.min(nightMbps, maxCap);
       }
 
       const avg24hMbps = (dayMbps + nightMbps) / 2;
-      const peakNetMbps = (nightMbps * 1.6 + 0.5) * 1.12;
+      const subStreamMbps = Math.min(0.5, avg24hMbps * 0.35);
+      const peakNetMbps = (nightMbps * 1.6 + subStreamMbps) * 1.12;
       const storagePerDayGB = avg24hMbps * 10.8;
 
       return { dayMbps, nightMbps, avg24hMbps, peakNetMbps, storagePerDayGB };
@@ -685,7 +788,7 @@
     function renderSummary() {
       if (!currentSpec) return;
 
-      const mpVal = currentSpec.megapixels || Math.round((currentSpec.width * currentSpec.height) / 1e6 * 10) / 10;
+      const maxMpVal = formatMpLabel(currentSpec.maxWidth, currentSpec.maxHeight);
       const fullTitle = currentSpec.manufacturer && !currentSpec.model.toLowerCase().includes(currentSpec.manufacturer.toLowerCase())
         ? `${currentSpec.manufacturer} ${currentSpec.model}`
         : currentSpec.model;
@@ -694,10 +797,10 @@
       document.getElementById('summarySourceTag').textContent = currentSpec.sourceLabel || '';
       document.getElementById('summarySourceTag').classList.toggle('hidden', !currentSpec.sourceLabel);
 
-      // Spec Pills
-      const codecText = currentSpec.hasSmartCompression
-        ? `${currentSpec.bestCodec} + ${currentSpec.smartName && currentSpec.smartName !== 'ללא' ? currentSpec.smartName : 'דחיסה חכמה'}`
-        : currentSpec.bestCodec;
+      // Spec Pills (Detected capabilities)
+      const smartText = currentSpec.hasSmartCompression
+        ? (currentSpec.smartName && currentSpec.smartName !== 'ללא' ? currentSpec.smartName : 'דחיסה חכמה')
+        : null;
 
       const sensorTierHeb = { premium: 'פרימיום', standard: 'סטנדרטי', basic: 'בסיסי' }[currentSpec.sensorTier] || 'סטנדרטי';
       const sensorText = currentSpec.sensorLabel
@@ -705,14 +808,12 @@
         : `חיישן ${sensorTierHeb}`;
 
       const pills = [
-        `${mpVal}MP • ${currentSpec.width}×${currentSpec.height}`,
+        `מקסימום: ${maxMpVal} (${currentSpec.maxWidth}×${currentSpec.maxHeight})`,
         `${currentSpec.fps} FPS`,
-        codecText,
         sensorText
       ];
-      if (currentSpec.maxBitrateMbps > 0) {
-        pills.push(`תקרה: ${currentSpec.maxBitrateMbps} Mbps`);
-      }
+      if (smartText) pills.push(smartText);
+      if (currentSpec.maxBitrateMbps > 0) pills.push(`תקרה: ${currentSpec.maxBitrateMbps} Mbps`);
 
       document.getElementById('specPillsRow').innerHTML = pills
         .map(p => `<span class="px-2.5 py-1 rounded-lg bg-[#111827] border border-[#1e293b] print-card">${escapeHtml(p)}</span>`)
@@ -726,34 +827,50 @@
         noteEl.classList.add('hidden');
       }
 
-      // Sync Scope Bar UI
+      // Sync Quick Controls Bar UI
+      const resSelect = document.getElementById('resolutionSelect');
+      const selectedResText = resSelect.options[resSelect.selectedIndex]?.text || `${selectedWidth}×${selectedHeight}`;
+      document.getElementById('printResolution').textContent = selectedResText;
+      document.getElementById('printCodec').textContent = selectedCodec;
       document.getElementById('cameraCountInput').value = cameraCount;
       document.getElementById('printCamCount').textContent = cameraCount;
+      document.getElementById('retentionDaysInput').value = retentionDays;
       document.getElementById('printRetentionDays').textContent = `${retentionDays} ימים`;
 
-      document.querySelectorAll('.ret-pill').forEach(btn => {
-        const active = Number(btn.dataset.days) === retentionDays;
-        btn.className = active
-          ? 'ret-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-[#3b82f6] text-white transition-colors'
-          : 'ret-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0b1120] border border-[#1e293b] text-slate-400 hover:text-slate-200 transition-colors';
-      });
+      // Codec segmented toggle styles
+      const btn264 = document.getElementById('codecBtnH264');
+      const btn265 = document.getElementById('codecBtnH265');
+      const activeCodecClass = 'rounded-lg text-xs font-bold bg-[#3b82f6] text-white shadow-sm transition-colors';
+      const inactiveCodecClass = 'rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors';
+      btn264.className = selectedCodec === 'H.264' ? activeCodecClass : inactiveCodecClass;
+      btn265.className = selectedCodec === 'H.265' ? activeCodecClass : inactiveCodecClass;
+
+      // Subtle inline note if H.265 is selected when not detected in datasheet
+      const showH265Warn = selectedCodec === 'H.265' && currentSpec.supportsH265 === false;
+      document.getElementById('h265WarningNote').classList.toggle('hidden', !showH265Warn);
 
       // Compute all 3 scenes
       const results = SCENES.map(sc => ({ scene: sc, metrics: calculateScene(currentSpec, sc) }));
-      const mediumRes = results.find(r => r.scene.id === 'medium').metrics;
+      const activeObj = results.find(r => r.scene.id === activeSceneId) || results[1];
+      const activeRes = activeObj.metrics;
 
-      // Update 3 Hero KPI Cards (Medium / Recommended Scene)
-      const totalAvg = mediumRes.avg24hMbps * cameraCount;
-      const totalDay = mediumRes.dayMbps * cameraCount;
-      const totalNight = mediumRes.nightMbps * cameraCount;
-      const totalPeak = mediumRes.peakNetMbps * cameraCount;
-      const totalDayGB = mediumRes.storagePerDayGB * cameraCount;
+      // Update 3 Hero KPI Cards (Active Scene)
+      const totalAvg = activeRes.avg24hMbps * cameraCount;
+      const totalDay = activeRes.dayMbps * cameraCount;
+      const totalNight = activeRes.nightMbps * cameraCount;
+      const totalPeak = activeRes.peakNetMbps * cameraCount;
+      const recommendedLink = Math.ceil(totalPeak / 0.7);
+      const totalDayGB = activeRes.storagePerDayGB * cameraCount;
       const totalPeriodGB = totalDayGB * retentionDays;
 
+      document.getElementById('kpiActiveSceneBadge').textContent = activeObj.scene.shortTitle;
       document.getElementById('kpiAvgValue').textContent = formatMbps(totalAvg);
-      document.getElementById('kpiAvgSubtext').textContent = `יום: ${formatMbps(totalDay)} Mbps  |  לילה: ${formatMbps(totalNight)} Mbps`;
+      document.getElementById('kpiAvgSubtext').textContent = cameraCount > 1
+        ? `${formatMbps(activeRes.avg24hMbps)} Mbps למצלמה  |  יום: ${formatMbps(totalDay)} / לילה: ${formatMbps(totalNight)}`
+        : `יום: ${formatMbps(totalDay)} Mbps  |  לילה: ${formatMbps(totalNight)} Mbps`;
 
       document.getElementById('kpiPeakValue').textContent = formatMbps(totalPeak);
+      document.getElementById('kpiPeakSubtext').textContent = `כולל שיא, סטרים משני ותקורה 12% • מומלץ קו של לפחות ${recommendedLink} Mbps`;
 
       const storageFormatted = formatStorageParts(totalPeriodGB);
       document.getElementById('kpiStorageTitle').textContent = `נפח אחסון ל-${retentionDays} ימים`;
@@ -763,7 +880,7 @@
         ? `${formatStorageInline(totalDayGB)} ליום (סה״כ ל-${cameraCount} מצלמות)`
         : `${formatStorageInline(totalDayGB)} ליום`;
 
-      // Update 3-Row Scenario Summary Table
+      // Update 3-Row Scenario Summary Table (Clickable)
       document.getElementById('tableStorageHeader').textContent = `אחסון ל-${retentionDays} ימים`;
       document.getElementById('scenarioTableBody').innerHTML = results.map(({ scene, metrics }) => {
         const avg = metrics.avg24hMbps * cameraCount;
@@ -771,22 +888,27 @@
         const night = metrics.nightMbps * cameraCount;
         const peak = metrics.peakNetMbps * cameraCount;
         const periodGB = metrics.storagePerDayGB * cameraCount * retentionDays;
+        const isSelected = scene.id === activeSceneId;
 
-        const rowClass = scene.recommended
-          ? 'bg-blue-500/[0.07] print-row-highlight'
-          : 'hover:bg-slate-800/30';
+        const rowClass = isSelected
+          ? 'bg-blue-500/[0.09] print-row-highlight cursor-pointer'
+          : 'hover:bg-slate-800/40 cursor-pointer';
 
         const badge = scene.recommended
-          ? `<span class="mr-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-[#60a5fa] border border-blue-500/30">מומלץ לתכנון</span>`
+          ? `<span class="mr-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-[#60a5fa] border border-blue-500/30">מומלץ</span>`
           : '';
 
+        const activeDot = isSelected
+          ? `<span class="inline-block w-2 h-2 rounded-full bg-[#3b82f6] ml-2 shrink-0"></span>`
+          : `<span class="inline-block w-2 h-2 rounded-full bg-slate-700 ml-2 shrink-0"></span>`;
+
         return `
-          <tr class="${rowClass} transition-colors">
+          <tr onclick="setActiveScene('${scene.id}')" class="${rowClass} transition-colors">
             <td class="py-4 px-6">
               <div class="font-bold text-slate-100 flex flex-wrap items-center">
-                <span>${scene.title}</span>${badge}
+                ${activeDot}<span>${scene.title}</span>${badge}
               </div>
-              <div class="text-xs text-slate-400 print-muted mt-0.5">${scene.subtitle}</div>
+              <div class="text-xs text-slate-400 print-muted mt-0.5 mr-4">${scene.subtitle}</div>
             </td>
             <td class="py-4 px-4">
               <div class="font-bold text-slate-100" dir="ltr">${formatMbps(avg)} Mbps</div>
@@ -807,10 +929,7 @@
     function syncEditAccordionInputs() {
       if (!currentSpec) return;
       document.getElementById('editModel').value = currentSpec.model || '';
-      document.getElementById('editWidth').value = currentSpec.width || 1920;
-      document.getElementById('editHeight').value = currentSpec.height || 1080;
       document.getElementById('editFps').value = currentSpec.fps || 25;
-      document.getElementById('editCodec').value = currentSpec.bestCodec || 'H.265';
       document.getElementById('editSensorTier').value = currentSpec.sensorTier || 'standard';
       document.getElementById('editMaxBitrate').value = currentSpec.maxBitrateMbps || '';
       document.getElementById('editSmartToggle').checked = Boolean(currentSpec.hasSmartCompression);
@@ -824,24 +943,29 @@
     // =========================================================================
     // SCOPE CONTROLS & QUICK EXAMPLES
     // =========================================================================
+    function setCodec(codec) {
+      selectedCodec = codec;
+      renderSummary();
+    }
+
+    function setActiveScene(sceneId) {
+      activeSceneId = sceneId;
+      renderSummary();
+    }
+
     function stepCameras(delta) {
       cameraCount = Math.max(1, Math.min(5000, cameraCount + delta));
       renderSummary();
     }
 
-    function setRetention(days) {
-      retentionDays = days;
+    function stepRetention(delta) {
+      retentionDays = Math.max(1, Math.min(3650, retentionDays + delta));
       renderSummary();
     }
 
     function loadExample(key) {
       hideMessage();
-      currentSpec = { ...EXAMPLES[key] };
-      cameraCount = 1;
-      retentionDays = 30;
-      syncEditAccordionInputs();
-      renderSummary();
-      showView('summary');
+      applyLoadedSpec({ ...EXAMPLES[key] });
     }
 
     // =========================================================================
@@ -914,8 +1038,8 @@
 
       // 3. Best efficient codec
       let bestCodec = 'H.264';
-      if (/\bAV1\b/i.test(text)) bestCodec = 'AV1';
-      else if (/H\.?\s*265|HEVC/i.test(text)) bestCodec = 'H.265';
+      // 3. H.265 support detection
+      const supportsH265 = /H\.?\s*265|HEVC/i.test(text);
 
       // 4. Smart compression detection
       let hasSmartCompression = false;
@@ -983,15 +1107,15 @@
       return {
         model,
         manufacturer,
-        width,
-        height,
-        megapixels,
+        maxWidth: width,
+        maxHeight: height,
         fps,
-        bestCodec,
+        supportsH265,
         hasSmartCompression,
         smartName,
         sensorTier,
         sensorLabel,
+        minBitrateMbps: null,
         maxBitrateMbps,
         confidenceNote: 'הנתונים חולצו מקומית מהטקסט. ניתן לבדוק או לדייק אותם בחלק "הצג / ערוך נתונים" למטה.',
         sourceLabel: 'ניתוח מקומי'
@@ -1011,21 +1135,21 @@
             properties: {
               model: { type: 'STRING' },
               manufacturer: { type: 'STRING' },
-              width: { type: 'INTEGER' },
-              height: { type: 'INTEGER' },
-              megapixels: { type: 'NUMBER' },
+              maxWidth: { type: 'INTEGER' },
+              maxHeight: { type: 'INTEGER' },
               fps: { type: 'INTEGER' },
-              bestCodec: { type: 'STRING', enum: ['H.265', 'H.264', 'AV1'] },
+              supportsH265: { type: 'BOOLEAN' },
               hasSmartCompression: { type: 'BOOLEAN' },
               smartName: { type: 'STRING' },
               sensorTier: { type: 'STRING', enum: ['premium', 'standard', 'basic'] },
               sensorLabel: { type: 'STRING' },
+              minBitrateMbps: { type: 'NUMBER', nullable: true },
               maxBitrateMbps: { type: 'NUMBER', nullable: true },
               confidenceNote: { type: 'STRING' }
             },
             required: [
-              'model', 'manufacturer', 'width', 'height', 'megapixels',
-              'fps', 'bestCodec', 'hasSmartCompression', 'smartName',
+              'model', 'manufacturer', 'maxWidth', 'maxHeight',
+              'fps', 'supportsH265', 'hasSmartCompression', 'smartName',
               'sensorTier', 'sensorLabel', 'confidenceNote'
             ]
           }
@@ -1064,14 +1188,14 @@
     const AI_EXTRACTION_PROMPT = `אתה מהנדס מערכות CCTV. נתח את דאטאשיט המצלמה המצורף והחזר JSON מדויק בלבד:
 - model: שם הדגם של המצלמה.
 - manufacturer: שם היצרן.
-- width, height: הרזולוציה המקסימלית בפיקסלים (למשל 2560 ו-1440).
-- megapixels: מספר המגה-פיקסל (למשל 4).
+- maxWidth, maxHeight: הרזולוציה המקסימלית בפיקסלים (למשל 2560 ו-1440).
 - fps: קצב הפריימים המומלץ לתכנון — קצב הפריימים המקסימלי הנתמך ברזולוציה הראשית, אך מוגבל לכל היותר ל-25 FPS.
-- bestCodec: הקודק היעיל ביותר הנתמך ("H.265", "H.264" או "AV1").
+- supportsH265: true אם המצלמה תומכת ב-H.265 / HEVC, אחרת false.
 - hasSmartCompression: true אם מוזכרת דחיסה חכמה כמו Zipstream, WiseStream, H.265+, Smart H.265+, Smart Codec או Ultra 265.
 - smartName: שם הטכנולוגיה (למשל "Zipstream", "WiseStream II", "H.265+") או "ללא".
 - sensorTier: "premium" לחיישני 1/1.2", 1/1.8", רגישות מתחת ל-0.005 Lux או Lightfinder/ColorVu/Starlight+; "standard" ל-1/2.8" או 1/2.7"; "basic" ל-1/3" ומטה.
 - sensorLabel: תווית קצרה כמו 1/1.8" CMOS.
+- minBitrateMbps: גבול Bitrate תחתון ב-Mbps אם מופיע במפרט, אחרת null.
 - maxBitrateMbps: גבול Bitrate עליון ב-Mbps אם מופיע במפרט, אחרת null.
 - confidenceNote: הערה קצרה בעברית רק אם נתון משמעותי היה חסר והוערך (אחרת מחרוזת ריקה "").`;
 
@@ -1118,12 +1242,7 @@
           }
         }
 
-        currentSpec = spec;
-        cameraCount = 1;
-        retentionDays = 30;
-        syncEditAccordionInputs();
-        renderSummary();
-        showView('summary');
+        applyLoadedSpec(spec);
       } catch (err) {
         showView('upload');
         if (err.message === 'IMAGE_NO_API') {
@@ -1155,12 +1274,7 @@
           spec = parseSpecLocally(raw);
         }
 
-        currentSpec = spec;
-        cameraCount = 1;
-        retentionDays = 30;
-        syncEditAccordionInputs();
-        renderSummary();
-        showView('summary');
+        applyLoadedSpec(spec);
       } catch (err) {
         showView('upload');
         showMessage('אירעה שגיאה בניתוח הטקסט. נסה שוב.', 'error');
@@ -1207,11 +1321,30 @@
         }
       });
 
+      // Resolution Dropdown Change
+      document.getElementById('resolutionSelect').addEventListener('change', e => {
+        const [w, h] = e.target.value.split('x').map(Number);
+        if (w && h) {
+          selectedWidth = w;
+          selectedHeight = h;
+          renderSummary();
+        }
+      });
+
       // Direct Camera Count Input
       document.getElementById('cameraCountInput').addEventListener('input', e => {
         const val = parseInt(e.target.value, 10);
         if (!isNaN(val) && val >= 1) {
           cameraCount = Math.min(5000, val);
+          renderSummary();
+        }
+      });
+
+      // Direct Retention Days Input
+      document.getElementById('retentionDaysInput').addEventListener('input', e => {
+        const val = parseInt(e.target.value, 10);
+        if (!isNaN(val) && val >= 1) {
+          retentionDays = Math.min(3650, val);
           renderSummary();
         }
       });
@@ -1223,26 +1356,9 @@
         currentSpec.manufacturer = '';
         renderSummary();
       });
-      document.getElementById('editWidth').addEventListener('input', e => {
-        if (!currentSpec) return;
-        currentSpec.width = Math.max(320, parseInt(e.target.value, 10) || 1920);
-        currentSpec.megapixels = Math.round(((currentSpec.width * currentSpec.height) / 1e6) * 10) / 10;
-        renderSummary();
-      });
-      document.getElementById('editHeight').addEventListener('input', e => {
-        if (!currentSpec) return;
-        currentSpec.height = Math.max(240, parseInt(e.target.value, 10) || 1080);
-        currentSpec.megapixels = Math.round(((currentSpec.width * currentSpec.height) / 1e6) * 10) / 10;
-        renderSummary();
-      });
       document.getElementById('editFps').addEventListener('input', e => {
         if (!currentSpec) return;
         currentSpec.fps = Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 25));
-        renderSummary();
-      });
-      document.getElementById('editCodec').addEventListener('change', e => {
-        if (!currentSpec) return;
-        currentSpec.bestCodec = e.target.value;
         renderSummary();
       });
       document.getElementById('editSensorTier').addEventListener('change', e => {
