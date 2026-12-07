@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>פורטל כלי תכנון והנדסה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-card-hover: #172033;
+      --border: #1e293b;
+      --border-hover: #3b82f6;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-solar: #f59e0b;
+      --accent-cctv: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Heebo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.08), transparent 35%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 56px 20px 32px;
+      flex: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .tool-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .tool-card.solar:hover {
+      border-color: var(--accent-solar);
+    }
+
+    .tool-card.cctv:hover {
+      border-color: var(--accent-cctv);
+    }
+
+    .icon-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      margin-bottom: 20px;
+    }
+
+    .solar .icon-box {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .cctv .icon-box {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .tool-card h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .tool-card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      flex: 1;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-top: auto;
+    }
+
+    .solar .cta { color: var(--accent-solar); }
+    .cctv .cta { color: #60a5fa; }
+
+    .cta span {
+      transition: transform 0.2s ease;
+    }
+
+    .tool-card:hover .cta span {
+      transform: translateX(-4px);
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 20px;
+      color: #64748b;
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(30, 41, 59, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="badge">Engineering Toolbox</div>
+      <h1>פורטל כלי תכנון והנדסה</h1>
+      <p class="subtitle">
+        מחשבונים הנדסיים לתכנון מערכות מתח נמוך, מצלמות אבטחה, אחסון ומערכות אנרגיה עצמאיות
+      </p>
+    </header>
+
+    <section class="tools-grid">
+      <!-- כרטיסייה 1: מתכנן סולארי -->
+      <a href="./solar.html" class="tool-card solar">
+        <div class="icon-box">☀️</div>
+        <h2>מתכנן מערכת סולארית (Off-Grid)</h2>
+        <p>
+          חישוב הספק פאנלים, קיבולת מצברים לפי כימיית סוללה (LiFePO4, NMC, GEL, AGM), מקדם התאוששות וימי גיבוי לעבודה רציפה 24/7.
+        </p>
+        <div class="tags">
+          <span class="tag">פאנלים סולאריים</span>
+          <span class="tag">מצברים</span>
+          <span class="tag">גיבוי 24/7</span>
+        </div>
+        <div class="cta">כניסה למחשבון <span>←</span></div>
+      </a>
+
+      <!-- כרטיסייה 2: מתכנן רוחב פס ואחסון CCTV -->
+      <a href="./cctv.html" class="tool-card cctv">
+        <div class="icon-box">📹</div>
+        <h2>מתכנן רוחב פס, אחסון ו-RAID</h2>
+        <p>
+          ניתוח אוטומטי של דאטאשיט מצלמות, חישוב Bitrate ממוצע ושיא לפי סצנה ויום/לילה, מטריצת מצבים, סל פרויקט ותכנון מערך RAID.
+        </p>
+        <div class="tags">
+          <span class="tag">ניתוח דאטאשיט</span>
+          <span class="tag">Bandwidth</span>
+          <span class="tag">RAID & Storage</span>
+        </div>
+        <div class="cta">כניסה למחשבון <span>←</span></div>
+      </a>
+
+      <!--
+      ===== תבנית להוספת כלי חדש בעתיד (פשוט תסיר את סימני ההערה ותשנה את הטקסט והקישור) =====
+      <a href="./new-tool.html" class="tool-card cctv">
+        <div class="icon-box">⚡</div>
+        <h2>שם הכלי החדש</h2>
+        <p>תיאור קצר של מה שהכלי מחשב.</p>
+        <div class="tags">
+          <span class="tag">תגית 1</span>
+          <span class="tag">תגית 2</span>
+        </div>
+        <div class="cta">כניסה למחשבון <span>←</span></div>
+      </a>
+      -->
+    </section>
+  </main>
+
+  <footer>
+    נוצר על ידי בר פרץ
+  </footer>
+</body>
+</html>
